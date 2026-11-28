@@ -726,7 +726,7 @@ stopLiveVoice = function() {
 };
 </script>
 <script>
-/* Show a microphone icon beside the currently active speaker in the online members list. */
+/* Show the active speaker's microphone beside their username for every member, including the speaker. */
 function lymUpdateActiveMicIndicator(){
   const users = document.getElementById("users");
   if(!users) return;
@@ -734,18 +734,22 @@ function lymUpdateActiveMicIndicator(){
   if(!currentSpeakerId) return;
   const activeName = profilesMap[currentSpeakerId];
   if(!activeName) return;
-  const candidates = users.querySelectorAll("*");
-  for(const node of candidates){
-    if(node.children.length === 0 && node.textContent.trim() === activeName){
-      const mic = document.createElement("span");
-      mic.className = "lym-active-mic-indicator";
-      mic.textContent = " 🎙️";
-      mic.title = "یہ ممبر مائیک استعمال کر رہا ہے";
-      mic.setAttribute("aria-label", "مائیک استعمال ہو رہا ہے");
-      node.appendChild(mic);
-      break;
-    }
-  }
+
+  const matches = Array.from(users.querySelectorAll("*")).filter(node => {
+    if(node.classList.contains("lym-active-mic-indicator")) return false;
+    const label = (node.textContent || "").trim();
+    return label === activeName || label.startsWith(activeName + " ") || label.startsWith(activeName + "✏");
+  });
+  matches.sort((a,b) => (a.textContent || "").trim().length - (b.textContent || "").trim().length);
+  const nameNode = matches[0];
+  if(!nameNode) return;
+
+  const mic = document.createElement("span");
+  mic.className = "lym-active-mic-indicator";
+  mic.textContent = " 🎙️";
+  mic.title = "یہ ممبر مائیک استعمال کر رہا ہے";
+  mic.setAttribute("aria-label", "مائیک استعمال ہو رہا ہے");
+  nameNode.appendChild(mic);
 }
 const lymLoadMembersForMicIcon = loadMembers;
 loadMembers = async function(){
@@ -756,8 +760,7 @@ const lymRenderVoiceRoomForMicIcon = renderVoiceRoom;
 renderVoiceRoom = function(){
   lymRenderVoiceRoomForMicIcon();
   lymUpdateActiveMicIndicator();
-};
-</script>
+};</script>
 <style id="lym-active-mic-indicator-style">
   .lym-active-mic-indicator { display:inline-block; margin-left:4px; font-size:16px; vertical-align:middle; }
 </style>
