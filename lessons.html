@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Free beginner HTML, CSS and web development lessons in Urdu at LYM REALM.">
+<title>LYM REALM | Programming Lessons</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#020b20;color:#fff;font-family:Arial,sans-serif;line-height:1.7}
+header{text-align:center;padding:35px 16px;background:linear-gradient(135deg,#03143b,#0755c9,#020b20)}
+h1 span,h2,h3{color:#00d9ff}
+nav{position:sticky;top:0;background:#062b68;padding:12px;text-align:center;z-index:2}
+nav a{color:#fff;text-decoration:none;margin:8px;font-weight:bold}
+main{max-width:950px;margin:auto;padding:22px 15px}
+.lesson{background:#071d43;border:1px solid #087cf5;border-radius:14px;padding:18px;margin:18px 0}
+pre{background:#010817;border:1px solid #164b87;border-radius:9px;padding:14px;overflow-x:auto;color:#b9f3ff;direction:ltr;text-align:left}
+.btn{display:inline-block;background:#087cf5;color:#fff;text-decoration:none;padding:10px 19px;border-radius:24px;margin:8px 5px}
+.note{background:#092b3e;padding:12px;border-left:4px solid #00d9ff;border-radius:8px}
+footer{text-align:center;padding:22px;background:#010817;margin-top:30px}
+</style>
+</head>
+<body>
+<header>
+<h1>LYM <span>REALM</span></h1>
+<h2>💻 Programming Lessons</h2>
+<p>HTML, CSS اور Web Development — آسان اردو میں</p>
+<a class="btn" href="index.html#learning">Back to Home</a>
+</header>
+<nav><a href="#html">HTML</a><a href="#css">CSS</a><a href="#web">Web Development</a><a href="#practice">Practice</a></nav>
+<main>
+<section id="html">
+<h2>📘 HTML Course</h2>
+<div class="lesson"><h3>سبق 1: HTML کیا ہے؟</h3>
+<p>HTML ویب پیج کا بنیادی ڈھانچہ بناتی ہے۔ اسے ویب سائٹ کے عنوان، پیراگراف، تصویر اور لنک لگانے کے لیے استعمال کیا جاتا ہے۔</p>
+<pre><code>&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;title&gt;میری پہلی ویب سائٹ&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;السلام علیکم!&lt;/h1&gt;
+  &lt;p&gt;یہ میرا پہلا ویب پیج ہے۔&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<p class="note">یاد رکھیں: زیادہ تر HTML tags ایک opening اور ایک closing tag رکھتے ہیں، جیسے &lt;p&gt; اور &lt;/p&gt;۔</p>
+</div>
+<div class="lesson"><h3>سبق 2: Headings اور Paragraphs</h3><p><code>&lt;h1&gt;</code> سے <code>&lt;h6&gt;</code> تک headings اور <code>&lt;p&gt;</code> پیراگراف کے لیے استعمال ہوتا ہے۔</p><pre><code>&lt;h1&gt;بڑا عنوان&lt;/h1&gt;
+&lt;h2&gt;چھوٹا عنوان&lt;/h2&gt;
+&lt;p&gt;یہ ایک پیراگراف ہے۔&lt;/p&gt;</code></pre></div>
+<div class="lesson"><h3>سبق 3: Links اور Images</h3><pre><code>&lt;a href="https://example.com"&gt;ویب سائٹ کھولیں&lt;/a&gt;
+&lt;img src="photo.jpg" alt="میری تصویر"&gt;</code></pre><p>تصویر کے لیے درست فائل کا نام اور وضاحتی <code>alt</code> لکھیں۔</p></div>
+<div class="lesson"><h3>سبق 4: Lists اور Buttons</h3><pre><code>&lt;ul&gt;
+  &lt;li&gt;HTML&lt;/li&gt;
+  &lt;li&gt;CSS&lt;/li&gt;
+&lt;/ul&gt;
+&lt;button&gt;Click Me&lt;/button&gt;</code></pre></div>
+</section>
+<section id="css">
+<h2>🎨 CSS Course</h2>
+<div class="lesson"><h3>سبق 1: CSS کیا ہے؟</h3><p>CSS ویب پیج کے رنگ، فونٹ، فاصلہ اور layout کو خوبصورت بناتی ہے۔</p><pre><code>&lt;style&gt;
+body {
+  background: #020b20;
+  color: white;
+  font-family: Arial;
+}
+h1 { color: #00d9ff; }
+&lt;/style&gt;</code></pre></div>
+<div class="lesson"><h3>سبق 2: رنگ، بیک گراؤنڈ اور بٹن</h3><pre><code>.btn {
+  background: blue;
+  color: white;
+  padding: 12px 20px;
+  border-radius: 20px;
+}</code></pre><p>CSS میں class کو dot سے لکھتے ہیں، جیسے <code>.btn</code>۔</p></div>
+<div class="lesson"><h3>سبق 3: Mobile Responsive Design</h3><p>Media query سے ویب سائٹ کو موبائل اسکرین کے مطابق بنایا جا سکتا ہے۔</p><pre><code>@media (max-width: 600px) {
+  h1 { font-size: 26px; }
+  .cards { grid-template-columns: 1fr; }
+}</code></pre></div>
+</section>
+<section id="web">
+<h2>🌐 Web Development</h2>
+<div class="lesson"><h3>سبق 1: ویب سائٹ کیسے بنتی ہے؟</h3><p>HTML ڈھانچہ بناتی ہے، CSS ڈیزائن دیتی ہے، اور JavaScript بٹنوں اور دوسرے interactive کاموں میں مدد دیتی ہے۔</p></div>
+<div class="lesson"><h3>سبق 2: JavaScript کی پہلی مثال</h3><pre><code>&lt;button onclick="alert('Welcome to LYM REALM!')"&gt;
+  Click Me
+&lt;/button&gt;</code></pre><p>یہ بٹن دبانے پر ایک پیغام دکھاتا ہے۔</p></div>
+</section>
+<section id="practice">
+<h2>📝 آج کی Practice</h2>
+<div class="lesson"><ol><li>ایک HTML فائل بنائیں جس کا نام <code>index.html</code> ہو۔</li><li>اس میں اپنا نام بطور heading لکھیں۔</li><li>اپنے بارے میں ایک paragraph شامل کریں۔</li><li>CSS سے heading کا رنگ تبدیل کریں۔</li></ol><p class="note">یہ ابتدائی اسباق ہیں۔ ہر کوڈ اپنی فائل میں چلا کر نتیجہ ضرور دیکھیں۔ صرف اپنی یا اجازت یافتہ ویب سائٹس اور لیبز پر سیکیورٹی پریکٹس کریں۔</p></div>
+<a class="btn" href="index.html#learning">Back to Learning Areas</a>
+</section>
+</main>
+<footer><h3>LYM REALM</h3><p>Learn • Explore • Grow</p><p>© 2026 All Rights Reserved</p></footer>
+</body>
+</html>
