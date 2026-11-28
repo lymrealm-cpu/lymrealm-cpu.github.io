@@ -725,6 +725,42 @@ stopLiveVoice = function() {
   lymOriginalStopLiveVoice();
 };
 </script>
+<script>
+/* Show a microphone icon beside the currently active speaker in the online members list. */
+function lymUpdateActiveMicIndicator(){
+  const users = document.getElementById("users");
+  if(!users) return;
+  users.querySelectorAll(".lym-active-mic-indicator").forEach(node => node.remove());
+  if(!currentSpeakerId) return;
+  const activeName = profilesMap[currentSpeakerId];
+  if(!activeName) return;
+  const candidates = users.querySelectorAll("*");
+  for(const node of candidates){
+    if(node.children.length === 0 && node.textContent.trim() === activeName){
+      const mic = document.createElement("span");
+      mic.className = "lym-active-mic-indicator";
+      mic.textContent = " 🎙️";
+      mic.title = "یہ ممبر مائیک استعمال کر رہا ہے";
+      mic.setAttribute("aria-label", "مائیک استعمال ہو رہا ہے");
+      node.appendChild(mic);
+      break;
+    }
+  }
+}
+const lymLoadMembersForMicIcon = loadMembers;
+loadMembers = async function(){
+  await lymLoadMembersForMicIcon();
+  lymUpdateActiveMicIndicator();
+};
+const lymRenderVoiceRoomForMicIcon = renderVoiceRoom;
+renderVoiceRoom = function(){
+  lymRenderVoiceRoomForMicIcon();
+  lymUpdateActiveMicIndicator();
+};
+</script>
+<style id="lym-active-mic-indicator-style">
+  .lym-active-mic-indicator { display:inline-block; margin-left:4px; font-size:16px; vertical-align:middle; }
+</style>
 <style id="lym-hide-extra-mic-buttons">
   #cancelRequestBtn,
   #startSpeakingBtn,
