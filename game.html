@@ -18,6 +18,10 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
 .ctrl:active,.fire:active{background:#3277aacc}
 #up{grid-column:2;grid-row:1}#left{grid-column:1;grid-row:2}#down{grid-column:2;grid-row:2}#right{grid-column:3;grid-row:2}
 .fire{width:82px;height:82px;border-radius:50%;background:#b51d1dcc;font-size:16px;pointer-events:auto}
+#crosshair{position:fixed;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);pointer-events:none;z-index:5}
+#crosshair:before,#crosshair:after{content:'';position:absolute;background:#fff;box-shadow:0 0 3px #000}
+#crosshair:before{width:2px;height:18px;left:8px;top:0}
+#crosshair:after{height:2px;width:18px;left:0;top:8px}
 #help{position:fixed;bottom:125px;right:15px;color:white;font-size:11px;text-shadow:0 1px 4px #000;text-align:right;pointer-events:none}
 @media(min-width:700px){.pad{transform:scale(1.1);transform-origin:bottom left}.fire{width:94px;height:94px}}
 </style>
@@ -25,7 +29,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
 <body>
 <div id="game"></div>
 <div id="hud"><div id="brand">♛ LYM REALM BATTLE</div><div id="stats">HEALTH: <span id="health">100</span><br>ENEMY: <span id="enemyHealth">100</span></div></div>
-<div id="message">TRAINING ARENA • TAKE DOWN THE ENEMY</div>
+<div id="message">THIRD-PERSON TRAINING • TAKE DOWN THE ENEMY</div>
+<div id="crosshair"></div>
 <div id="help">MOVE: arrows / WASD<br>FIRE: red button / Space</div>
 <div id="controls">
   <div class="pad">
@@ -44,7 +49,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
   const scene=new THREE.Scene();
   scene.background=new THREE.Color(0x83c9ef);
   scene.fog=new THREE.Fog(0x83c9ef,45,130);
-  const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,300);
+  const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,300);
   const renderer=new THREE.WebGLRenderer({antialias:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
   renderer.setSize(innerWidth,innerHeight);
@@ -85,7 +90,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
     const gun=box(0,0,0,.18,.18,1.05,mat(0x20252a));gun.position.set(0,1.55,-.68);g.add(gun);
     return g;
   }
-  const player=makeFighter(0x2458b8);player.position.set(0,0,12);scene.add(player);
+  const player=makeFighter(0x2458b8);player.scale.setScalar(1.18);player.position.set(0,0,12);scene.add(player);
   const enemy=makeFighter(0x9c2929);enemy.position.set(0,0,-18);scene.add(enemy);
   let health=100,enemyHealth=100,gameOver=false;
   const bullets=[];
@@ -135,9 +140,11 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
       }
       if(health===0){gameOver=true;message.textContent='YOU WERE ELIMINATED • RELOAD TO PLAY AGAIN';}
     }
-    const target=new THREE.Vector3(player.position.x,player.position.y+3.4,player.position.z+7.5);
-    camera.position.lerp(target,.09);
-    camera.lookAt(player.position.x,1.3,player.position.z-5);
+    const behind=new THREE.Vector3(0,4.8,9.5).applyQuaternion(player.quaternion);
+    const target=player.position.clone().add(behind);
+    camera.position.lerp(target,.13);
+    const aim=new THREE.Vector3(0,1.55,-5).applyQuaternion(player.quaternion).add(player.position);
+    camera.lookAt(aim);
     renderer.render(scene,camera);
   }
   animate();
