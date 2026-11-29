@@ -17,6 +17,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
 #stick{width:58px;height:58px;position:absolute;left:37px;top:37px;border:3px solid #ffffffdd;border-radius:50%;background:#71849dcc;box-shadow:0 3px 9px #0008;pointer-events:none}
 .ctrl,.fire{border:2px solid #ffffffb8;background:#101b2acc;color:white;border-radius:13px;font-size:23px;font-weight:bold;touch-action:none;user-select:none}
 .fire:active{background:#3277aacc}
+#actionButtons{display:flex;align-items:end;gap:12px;pointer-events:auto}
+#jump{width:66px;height:66px;border-radius:50%;background:#236c9dcc;color:#fff;border:2px solid #ffffffb8;font-size:13px;font-weight:bold;touch-action:none}
 .fire{width:82px;height:82px;border-radius:50%;background:#b51d1dcc;font-size:16px;pointer-events:auto}
 #crosshair{position:fixed;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);pointer-events:none;z-index:5}
 #crosshair:before,#crosshair:after{content:'';position:absolute;background:#fff;box-shadow:0 0 3px #000}
@@ -31,12 +33,12 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
 <div id="hud"><div id="brand">♛ LYM REALM BATTLE</div><div id="stats">HEALTH: <span id="health">100</span><br>ENEMIES: <span id="enemyHealth">3 / 3</span><br>WEAPON: <span id="weaponLevel">NORMAL</span></div></div>
 <div id="message">THIRD-PERSON TRAINING • TAKE DOWN THE ENEMY</div>
 <div id="crosshair"></div>
-<div id="help">MOVE: joystick / WASD<br>FIRE: red button / Space</div>
+<div id="help">MOVE: joystick / WASD<br>JUMP: blue button / J<br>FIRE: red button / Space</div>
 <div id="controls">
   <div id="joystick" aria-label="Movement joystick">
     <div id="stick"></div>
   </div>
-  <button class="fire" id="fire">FIRE<br>🔫</button>
+  <div id="actionButtons"><button id="jump">JUMP<br>⬆</button><button class="fire" id="fire">FIRE<br>🔫</button></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
@@ -97,6 +99,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
     return {mesh,health:100,lastShot:Date.now()+i*500,homeX:x};
   });
   let health=100,gameOver=false,weaponDamage=10;
+  let verticalSpeed=0;
   const bullets=[],enemyBullets=[];
   const pickups=[];
   function addPickup(type,x,z){
@@ -149,6 +152,10 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
   const fire=document.getElementById('fire');
   fire.addEventListener('pointerdown',e=>{e.preventDefault();shoot();});
   fire.addEventListener('click',shoot);
+  function jump(){if(!gameOver&&player.position.y<=.001){verticalSpeed=8.5;}}
+  const jumpButton=document.getElementById('jump');
+  jumpButton.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();jump();});
+  addEventListener('keydown',e=>{if(e.code==='KeyJ')jump();});
   function clampPlayer(){player.position.x=THREE.MathUtils.clamp(player.position.x,-51,51);player.position.z=THREE.MathUtils.clamp(player.position.z,-51,51);}
   let cameraYaw=0,dragging=false,lastTouchX=0;
   renderer.domElement.addEventListener('pointerdown',e=>{if(e.target!==renderer.domElement)return;dragging=true;lastTouchX=e.clientX;renderer.domElement.setPointerCapture(e.pointerId);});
@@ -174,6 +181,9 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
       }
       player.rotation.y=cameraYaw;
       if(keys.Space)shoot();
+      player.position.y+=verticalSpeed*dt;
+      verticalSpeed-=21*dt;
+      if(player.position.y<0){player.position.y=0;verticalSpeed=0;}
       clampPlayer();
       // Three enemy fighters patrol, aim and fire at the player
       enemies.forEach((e,i)=>{
