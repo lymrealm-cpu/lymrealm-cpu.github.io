@@ -28,7 +28,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
 </head>
 <body>
 <div id="game"></div>
-<div id="hud"><div id="brand">♛ LYM REALM BATTLE</div><div id="stats">HEALTH: <span id="health">100</span><br>ENEMY: <span id="enemyHealth">100</span></div></div>
+<div id="hud"><div id="brand">♛ LYM REALM BATTLE</div><div id="stats">HEALTH: <span id="health">100</span><br>ENEMIES: <span id="enemyHealth">3 / 3</span><br>WEAPON: <span id="weaponLevel">NORMAL</span></div></div>
 <div id="message">THIRD-PERSON TRAINING • TAKE DOWN THE ENEMY</div>
 <div id="crosshair"></div>
 <div id="help">MOVE: joystick / WASD<br>FIRE: red button / Space</div>
@@ -96,12 +96,26 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
     const mesh=makeFighter(i===0?0x9c2929:0x8b3333);mesh.position.set(x,0,z);scene.add(mesh);
     return {mesh,health:100,lastShot:Date.now()+i*500,homeX:x};
   });
-  let health=100,gameOver=false;
+  let health=100,gameOver=false,weaponDamage=10;
   const bullets=[],enemyBullets=[];
+  const pickups=[];
+  function addPickup(type,x,z){
+    const group=new THREE.Group();
+    if(type==='medkit'){
+      const pack=new THREE.Mesh(new THREE.BoxGeometry(.9,.65,.65),mat(0xe8e8e8));pack.position.y=.55;group.add(pack);
+      const cross1=new THREE.Mesh(new THREE.BoxGeometry(.18,.72,.08),new THREE.MeshBasicMaterial({color:0xe52b36}));cross1.position.set(0,.56,.36);group.add(cross1);
+      const cross2=new THREE.Mesh(new THREE.BoxGeometry(.52,.18,.08),new THREE.MeshBasicMaterial({color:0xe52b36}));cross2.position.set(0,.56,.36);group.add(cross2);
+    }else{
+      const crate=new THREE.Mesh(new THREE.BoxGeometry(.85,.85,.85),new THREE.MeshStandardMaterial({color:0xffc928,metalness:.35,roughness:.35,emissive:0x5b3500}));crate.position.y=.6;group.add(crate);
+      const stripe=new THREE.Mesh(new THREE.BoxGeometry(.9,.15,.9),mat(0x30343a));stripe.position.y=.6;group.add(stripe);
+    }
+    group.position.set(x,0,z);scene.add(group);pickups.push({type,group,active:true});
+  }
+  addPickup('medkit',-7,8);addPickup('medkit',24,5);addPickup('upgrade',8,-8);
   const keys={};
   let joyX=0,joyY=0;
-  const healthEl=document.getElementById('health'),enemyEl=document.getElementById('enemyHealth'),message=document.getElementById('message');
-  function updateHud(){healthEl.textContent=health;enemyEl.textContent=enemies.filter(e=>e.health>0).length+' / 3';}
+  const healthEl=document.getElementById('health'),enemyEl=document.getElementById('enemyHealth'),message=document.getElementById('message'),weaponEl=document.getElementById('weaponLevel');
+  function updateHud(){healthEl.textContent=health;enemyEl.textContent=enemies.filter(e=>e.health>0).length+' / 3';weaponEl.textContent=weaponDamage>10?'POWER':'NORMAL';}
   updateHud();
   const joystick=document.getElementById('joystick'),stick=document.getElementById('stick');
   let joyPointer=null;
@@ -183,9 +197,19 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
         const b=bullets[i];b.position.addScaledVector(b.userData.velocity,60*dt);
         const hit=enemies.find(e=>e.health>0&&b.position.distanceTo(e.mesh.position.clone().add(new THREE.Vector3(0,1,0)))<1.5);
         if(hit){
-          hit.health=Math.max(0,hit.health-10);updateHud();scene.remove(b);bullets.splice(i,1);
+          hit.health=Math.max(0,hit.health-weaponDamage);updateHud();scene.remove(b);bullets.splice(i,1);
           if(enemies.every(e=>e.health===0)){gameOver=true;message.textContent='VICTORY! ALL ENEMIES ELIMINATED';}
         }else if(Math.abs(b.position.x)>65||Math.abs(b.position.z)>65){scene.remove(b);bullets.splice(i,1);}
+      }
+      for(const item of pickups){
+        if(!item.active)continue;
+        item.group.rotation.y+=dt*1.5;item.group.position.y=.12+Math.sin(Date.now()*.003+item.group.position.x)*.12;
+        if(player.position.distanceTo(item.group.position)<2.2){
+          item.active=false;scene.remove(item.group);
+          if(item.type==='medkit'){health=Math.min(100,health+35);message.textContent='MED KIT COLLECTED +35 HEALTH';}
+          else{weaponDamage=20;message.textContent='POWER WEAPON COLLECTED • DOUBLE DAMAGE';}
+          updateHud();setTimeout(()=>{if(!gameOver)message.textContent='COLLECT LOOT • ELIMINATE ALL ENEMIES';},2400);
+        }
       }
       if(health===0){gameOver=true;message.textContent='YOU WERE ELIMINATED • RELOAD TO PLAY AGAIN';}
     }
@@ -198,6 +222,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
     camera.lookAt(aim);
     renderer.render(scene,camera);
   }
+  message.textContent='COLLECT LOOT • ELIMINATE ALL ENEMIES';
   animate();
   addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 })();
