@@ -122,22 +122,27 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
   function moveStick(e){
     const r=joystick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
     let x=e.clientX-cx,y=e.clientY-cy;
-    const max=40,len=Math.hypot(x,y);
+    const max=43,len=Math.hypot(x,y);
     if(len>max){x=x/len*max;y=y/len*max;}
     joyX=x/max;joyY=y/max;
     stick.style.transform=`translate(${x}px,${y}px)`;
   }
-  joystick.addEventListener('pointerdown',e=>{e.preventDefault();joyPointer=e.pointerId;joystick.setPointerCapture(e.pointerId);moveStick(e);});
-  joystick.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)moveStick(e);});
+  joystick.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();joyPointer=e.pointerId;moveStick(e);});
+  window.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer){e.preventDefault();moveStick(e);}}, {passive:false});
   function releaseStick(e){if(e.pointerId!==joyPointer)return;joyPointer=null;joyX=0;joyY=0;stick.style.transform='translate(0px,0px)';}
-  joystick.addEventListener('pointerup',releaseStick);joystick.addEventListener('pointercancel',releaseStick);joystick.addEventListener('lostpointercapture',releaseStick);
+  window.addEventListener('pointerup',releaseStick);window.addEventListener('pointercancel',releaseStick);
   addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();});
   addEventListener('keyup',e=>keys[e.code]=false);
   let lastShot=0,flashUntil=0;
   function shoot(){
     if(gameOver||Date.now()-lastShot<260)return;lastShot=Date.now();flashUntil=Date.now()+75;player.userData.muzzleFlash.visible=true;player.userData.weapon.position.z=-.84;
     const bullet=new THREE.Mesh(new THREE.SphereGeometry(.14,8,8),new THREE.MeshBasicMaterial({color:0xffe36a}));
-    const direction=new THREE.Vector3(0,0,-1).applyQuaternion(player.quaternion).normalize();
+    const liveTargets=enemies.filter(e=>e.health>0);
+    let direction=new THREE.Vector3(0,0,-1).applyQuaternion(player.quaternion).normalize();
+    if(liveTargets.length){
+      const nearest=liveTargets.reduce((a,b)=>a.mesh.position.distanceToSquared(player.position)<b.mesh.position.distanceToSquared(player.position)?a:b);
+      direction=nearest.mesh.position.clone().add(new THREE.Vector3(0,1.35,0)).sub(player.position.clone().add(new THREE.Vector3(0,1.55,0))).normalize();
+    }
     bullet.position.copy(player.position).add(new THREE.Vector3(0,1.55,0)).addScaledVector(direction,1.1);
     bullet.userData.velocity=direction.multiplyScalar(1.35);scene.add(bullet);bullets.push(bullet);
   }
@@ -146,7 +151,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
   fire.addEventListener('click',shoot);
   function clampPlayer(){player.position.x=THREE.MathUtils.clamp(player.position.x,-51,51);player.position.z=THREE.MathUtils.clamp(player.position.z,-51,51);}
   let cameraYaw=0,dragging=false,lastTouchX=0;
-  renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastTouchX=e.clientX;renderer.domElement.setPointerCapture(e.pointerId);});
+  renderer.domElement.addEventListener('pointerdown',e=>{if(e.target!==renderer.domElement)return;dragging=true;lastTouchX=e.clientX;renderer.domElement.setPointerCapture(e.pointerId);});
   renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;const delta=e.clientX-lastTouchX;lastTouchX=e.clientX;cameraYaw-=delta*.006;});
   const stopDrag=()=>dragging=false;
   renderer.domElement.addEventListener('pointerup',stopDrag);renderer.domElement.addEventListener('pointercancel',stopDrag);renderer.domElement.addEventListener('lostpointercapture',stopDrag);
@@ -218,7 +223,12 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
     const behind=new THREE.Vector3(Math.sin(cameraYaw)*9.5,4.8,Math.cos(cameraYaw)*9.5);
     const target=player.position.clone().add(behind);
     camera.position.lerp(target,.13);
-    const aim=new THREE.Vector3(-Math.sin(cameraYaw)*5,1.55,-Math.cos(cameraYaw)*5).add(player.position);
+    const visibleEnemies=enemies.filter(e=>e.health>0);
+    let aim=player.position.clone().add(new THREE.Vector3(-Math.sin(cameraYaw)*5,1.55,-Math.cos(cameraYaw)*5));
+    if(visibleEnemies.length){
+      const targetEnemy=visibleEnemies.reduce((a,b)=>a.mesh.position.distanceToSquared(player.position)<b.mesh.position.distanceToSquared(player.position)?a:b);
+      aim=targetEnemy.mesh.position.clone().add(new THREE.Vector3(0,1.45,0));
+    }
     camera.lookAt(aim);
     renderer.render(scene,camera);
   }
