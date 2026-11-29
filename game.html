@@ -84,7 +84,11 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
       const leg=new THREE.Mesh(new THREE.BoxGeometry(.3,.8,.35),mat(0x303b42));leg.position.set(side*.24,.42,0);g.add(leg);
       const arm=new THREE.Mesh(new THREE.BoxGeometry(.25,.85,.28),mat(color));arm.position.set(side*.58,1.55,-.03);g.add(arm);
     }
-    const gun=box(0,0,0,.18,.18,1.05,mat(0x20252a));gun.position.set(0,1.55,-.68);g.add(gun);
+    const gun=box(0,0,0,.2,.2,1.15,mat(0x20252a));gun.position.set(0,1.55,-.72);g.add(gun);
+    const barrel=box(0,0,0,.09,.09,.48,mat(0x111820));barrel.position.set(0,1.55,-1.45);g.add(barrel);
+    const flash=new THREE.Mesh(new THREE.SphereGeometry(.23,10,8),new THREE.MeshBasicMaterial({color:0xffc247}));
+    flash.position.set(0,1.55,-1.78);flash.visible=false;g.add(flash);
+    g.userData.weapon=gun;g.userData.muzzleFlash=flash;
     return g;
   }
   const player=makeFighter(0x2458b8);player.scale.setScalar(1.18);player.position.set(0,0,12);scene.add(player);
@@ -112,9 +116,9 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
   joystick.addEventListener('pointerup',releaseStick);joystick.addEventListener('pointercancel',releaseStick);joystick.addEventListener('lostpointercapture',releaseStick);
   addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();});
   addEventListener('keyup',e=>keys[e.code]=false);
-  let lastShot=0;
+  let lastShot=0,flashUntil=0;
   function shoot(){
-    if(gameOver||Date.now()-lastShot<300)return;lastShot=Date.now();
+    if(gameOver||Date.now()-lastShot<260)return;lastShot=Date.now();flashUntil=Date.now()+75;player.userData.muzzleFlash.visible=true;player.userData.weapon.position.z=-.84;
     const bullet=new THREE.Mesh(new THREE.SphereGeometry(.14,8,8),new THREE.MeshBasicMaterial({color:0xffe36a}));
     const direction=new THREE.Vector3(0,0,-1).applyQuaternion(player.quaternion).normalize();
     bullet.position.copy(player.position).add(new THREE.Vector3(0,1.55,0)).addScaledVector(direction,1.1);
@@ -178,6 +182,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
       }
       if(health===0){gameOver=true;message.textContent='YOU WERE ELIMINATED • RELOAD TO PLAY AGAIN';}
     }
+    if(Date.now()>flashUntil)player.userData.muzzleFlash.visible=false;
+    player.userData.weapon.position.z=THREE.MathUtils.lerp(player.userData.weapon.position.z,-.72,.28);
     const behind=new THREE.Vector3(Math.sin(cameraYaw)*9.5,4.8,Math.cos(cameraYaw)*9.5);
     const target=player.position.clone().add(behind);
     camera.position.lerp(target,.13);
