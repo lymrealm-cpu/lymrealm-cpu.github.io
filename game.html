@@ -88,11 +88,19 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
       const leg=new THREE.Mesh(new THREE.BoxGeometry(.3,.8,.35),mat(0x303b42));leg.position.set(side*.24,.42,0);g.add(leg);
       const arm=new THREE.Mesh(new THREE.BoxGeometry(.25,.85,.28),mat(color));arm.position.set(side*.58,1.55,-.03);g.add(arm);
     }
-    const gun=box(0,0,0,.2,.2,1.15,mat(0x20252a));gun.position.set(0,1.55,-.72);g.add(gun);
-    const barrel=box(0,0,0,.09,.09,.48,mat(0x111820));barrel.position.set(0,1.55,-1.45);g.add(barrel);
+    const rifleGroup=new THREE.Group();g.add(rifleGroup);
+    const gun=box(0,0,0,.2,.2,1.15,mat(0x20252a));gun.position.set(0,1.55,-.72);rifleGroup.add(gun);
+    const barrel=box(0,0,0,.09,.09,.48,mat(0x111820));barrel.position.set(0,1.55,-1.45);rifleGroup.add(barrel);
+    const stock=box(0,0,0,.24,.28,.42,mat(0x4b392b));stock.position.set(0,1.48,-.12);rifleGroup.add(stock);
+    const scope=box(0,0,0,.13,.13,.38,mat(0x111820));scope.position.set(0,1.77,-.78);rifleGroup.add(scope);
+    const shotgunGroup=new THREE.Group();g.add(shotgunGroup);
+    const shotgunBody=box(0,0,0,.3,.27,.9,mat(0x3b3027));shotgunBody.position.set(0,1.55,-.65);shotgunGroup.add(shotgunBody);
+    const shotgunBarrel=box(0,0,0,.16,.16,.62,mat(0x15191d));shotgunBarrel.position.set(0,1.55,-1.38);shotgunGroup.add(shotgunBarrel);
+    const pump=box(0,0,0,.32,.18,.35,mat(0x68472c));pump.position.set(0,1.37,-.95);shotgunGroup.add(pump);
+    shotgunGroup.visible=false;
     const flash=new THREE.Mesh(new THREE.SphereGeometry(.23,10,8),new THREE.MeshBasicMaterial({color:0xffc247}));
     flash.position.set(0,1.55,-1.78);flash.visible=false;g.add(flash);
-    g.userData.weapon=gun;g.userData.muzzleFlash=flash;
+    g.userData.weapon=gun;g.userData.rifleGroup=rifleGroup;g.userData.shotgunGroup=shotgunGroup;g.userData.muzzleFlash=flash;
     return g;
   }
   const player=makeFighter(0x2458b8);player.scale.setScalar(1.18);player.position.set(0,0,12);scene.add(player);
@@ -143,7 +151,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
   let lastShot=0,flashUntil=0;
   function shoot(){
     if(gameOver||Date.now()-lastShot<weapons[activeWeapon].cooldown)return;lastShot=Date.now();flashUntil=Date.now()+75;player.userData.muzzleFlash.visible=true;player.userData.weapon.position.z=-.84;
-    const bullet=new THREE.Mesh(new THREE.SphereGeometry(.14,8,8),new THREE.MeshBasicMaterial({color:0xffe36a}));
+    player.userData.muzzleFlash.scale.setScalar(activeWeapon===0?1:1.45);
+    const bullet=new THREE.Mesh(new THREE.SphereGeometry(activeWeapon===0?.14:.2,8,8),new THREE.MeshBasicMaterial({color:activeWeapon===0?0xffe36a:0xffa34a}));
     const liveTargets=enemies.filter(e=>e.health>0);
     let direction=new THREE.Vector3(0,0,-1).applyQuaternion(player.quaternion).normalize();
     if(liveTargets.length){
@@ -154,7 +163,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
     bullet.userData.velocity=direction.multiplyScalar(weapons[activeWeapon].speed);scene.add(bullet);bullets.push(bullet);
   }
   const fire=document.getElementById('fire');
-  function switchWeapon(){activeWeapon=(activeWeapon+1)%weapons.length;updateHud();message.textContent=weapons[activeWeapon].name+' EQUIPPED';}
+  function switchWeapon(){activeWeapon=(activeWeapon+1)%weapons.length;player.userData.rifleGroup.visible=activeWeapon===0;player.userData.shotgunGroup.visible=activeWeapon===1;player.userData.weapon=activeWeapon===0?player.userData.rifleGroup.children[0]:player.userData.shotgunGroup.children[0];updateHud();message.textContent=weapons[activeWeapon].name+' EQUIPPED';}
   document.getElementById('switchWeapon').addEventListener('click',switchWeapon);
   addEventListener('keydown',e=>{if(e.code==='KeyQ')switchWeapon();});
   fire.addEventListener('pointerdown',e=>{e.preventDefault();shoot();});
@@ -236,7 +245,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
       if(health===0){gameOver=true;message.textContent='YOU WERE ELIMINATED • RELOAD TO PLAY AGAIN';}
     }
     if(Date.now()>flashUntil)player.userData.muzzleFlash.visible=false;
-    player.userData.weapon.position.z=THREE.MathUtils.lerp(player.userData.weapon.position.z,-.72,.28);
+    player.userData.weapon.position.z=THREE.MathUtils.lerp(player.userData.weapon.position.z,activeWeapon===0?-.72:-.65,.28);
     const behind=new THREE.Vector3(Math.sin(cameraYaw)*9.5,4.8,Math.cos(cameraYaw)*9.5);
     const target=player.position.clone().add(behind);
     camera.position.lerp(target,.13);
