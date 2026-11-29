@@ -11,6 +11,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
 #hud{position:fixed;top:12px;left:0;width:100%;display:flex;justify-content:space-between;align-items:center;padding:0 14px;color:#fff;text-shadow:0 2px 4px #000;pointer-events:none}
 #brand{font-weight:900;font-size:18px;letter-spacing:1px}
 #stats{font-size:13px;text-align:right;line-height:1.6}
+#switchWeapon{position:fixed;top:105px;right:14px;z-index:6;padding:10px 13px;border:2px solid #ffffffc9;border-radius:11px;background:#182b3ddd;color:#fff;font-size:12px;font-weight:900;letter-spacing:.5px;box-shadow:0 2px 8px #0008;touch-action:manipulation}
 #message{position:fixed;top:68px;left:0;width:100%;text-align:center;color:#fff;font-weight:bold;text-shadow:0 2px 5px #000;font-size:14px;pointer-events:none}
 #controls{position:fixed;bottom:18px;left:0;width:100%;display:flex;justify-content:space-between;align-items:end;padding:0 18px;pointer-events:none}
 #joystick{width:138px;height:138px;border:3px solid #ffffffa8;border-radius:50%;background:#101b2a88;position:relative;pointer-events:auto;touch-action:none;box-shadow:inset 0 0 18px #0008}
@@ -30,10 +31,11 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
 </head>
 <body>
 <div id="game"></div>
-<div id="hud"><div id="brand">♛ LYM REALM BATTLE</div><div id="stats">HEALTH: <span id="health">100</span><br>ENEMIES: <span id="enemyHealth">3 / 3</span><br>WEAPON: <span id="weaponLevel">NORMAL</span></div></div>
+<div id="hud"><div id="brand">♛ LYM REALM BATTLE</div><div id="stats">HEALTH: <span id="health">100</span><br>ENEMIES: <span id="enemyHealth">3 / 3</span><br>WEAPON: <span id="weaponLevel">RIFLE</span></div></div>
 <div id="message">THIRD-PERSON TRAINING • TAKE DOWN THE ENEMY</div>
 <div id="crosshair"></div>
-<div id="help">MOVE: joystick / WASD<br>JUMP: blue button / J<br>FIRE: red button / Space</div>
+<button id="switchWeapon">GUN ↻</button>
+<div id="help">MOVE: joystick / WASD<br>JUMP: blue button / J<br>FIRE: red button / Space<br>SWITCH: GUN / Q</div>
 <div id="controls">
   <div id="joystick" aria-label="Movement joystick">
     <div id="stick"></div>
@@ -98,7 +100,9 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
     const mesh=makeFighter(i===0?0x9c2929:0x8b3333);mesh.position.set(x,0,z);scene.add(mesh);
     return {mesh,health:100,lastShot:Date.now()+i*500,homeX:x};
   });
-  let health=100,gameOver=false,weaponDamage=10;
+  let health=100,gameOver=false,weaponBoost=1;
+  const weapons=[{name:"RIFLE",damage:10,cooldown:260,speed:1.35},{name:"SHOTGUN",damage:24,cooldown:700,speed:1.15}];
+  let activeWeapon=0;
   let verticalSpeed=0;
   const bullets=[],enemyBullets=[];
   const pickups=[];
@@ -118,7 +122,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
   const keys={};
   let joyX=0,joyY=0;
   const healthEl=document.getElementById('health'),enemyEl=document.getElementById('enemyHealth'),message=document.getElementById('message'),weaponEl=document.getElementById('weaponLevel');
-  function updateHud(){healthEl.textContent=health;enemyEl.textContent=enemies.filter(e=>e.health>0).length+' / 3';weaponEl.textContent=weaponDamage>10?'POWER':'NORMAL';}
+  function updateHud(){healthEl.textContent=health;enemyEl.textContent=enemies.filter(e=>e.health>0).length+' / 3';weaponEl.textContent=weapons[activeWeapon].name+(weaponBoost>1?' +POWER':'');}
   updateHud();
   const joystick=document.getElementById('joystick'),stick=document.getElementById('stick');
   let joyPointer=null;
@@ -138,7 +142,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
   addEventListener('keyup',e=>keys[e.code]=false);
   let lastShot=0,flashUntil=0;
   function shoot(){
-    if(gameOver||Date.now()-lastShot<260)return;lastShot=Date.now();flashUntil=Date.now()+75;player.userData.muzzleFlash.visible=true;player.userData.weapon.position.z=-.84;
+    if(gameOver||Date.now()-lastShot<weapons[activeWeapon].cooldown)return;lastShot=Date.now();flashUntil=Date.now()+75;player.userData.muzzleFlash.visible=true;player.userData.weapon.position.z=-.84;
     const bullet=new THREE.Mesh(new THREE.SphereGeometry(.14,8,8),new THREE.MeshBasicMaterial({color:0xffe36a}));
     const liveTargets=enemies.filter(e=>e.health>0);
     let direction=new THREE.Vector3(0,0,-1).applyQuaternion(player.quaternion).normalize();
@@ -147,9 +151,12 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
       direction=nearest.mesh.position.clone().add(new THREE.Vector3(0,1.35,0)).sub(player.position.clone().add(new THREE.Vector3(0,1.55,0))).normalize();
     }
     bullet.position.copy(player.position).add(new THREE.Vector3(0,1.55,0)).addScaledVector(direction,1.1);
-    bullet.userData.velocity=direction.multiplyScalar(1.35);scene.add(bullet);bullets.push(bullet);
+    bullet.userData.velocity=direction.multiplyScalar(weapons[activeWeapon].speed);scene.add(bullet);bullets.push(bullet);
   }
   const fire=document.getElementById('fire');
+  function switchWeapon(){activeWeapon=(activeWeapon+1)%weapons.length;updateHud();message.textContent=weapons[activeWeapon].name+' EQUIPPED';}
+  document.getElementById('switchWeapon').addEventListener('click',switchWeapon);
+  addEventListener('keydown',e=>{if(e.code==='KeyQ')switchWeapon();});
   fire.addEventListener('pointerdown',e=>{e.preventDefault();shoot();});
   fire.addEventListener('click',shoot);
   function jump(){if(!gameOver&&player.position.y<=.001){verticalSpeed=8.5;}}
@@ -212,7 +219,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
         const b=bullets[i];b.position.addScaledVector(b.userData.velocity,60*dt);
         const hit=enemies.find(e=>e.health>0&&b.position.distanceTo(e.mesh.position.clone().add(new THREE.Vector3(0,1,0)))<1.5);
         if(hit){
-          hit.health=Math.max(0,hit.health-weaponDamage);updateHud();scene.remove(b);bullets.splice(i,1);
+          hit.health=Math.max(0,hit.health-weapons[activeWeapon].damage*weaponBoost);updateHud();scene.remove(b);bullets.splice(i,1);
           if(enemies.every(e=>e.health===0)){gameOver=true;message.textContent='VICTORY! ALL ENEMIES ELIMINATED';}
         }else if(Math.abs(b.position.x)>65||Math.abs(b.position.z)>65){scene.remove(b);bullets.splice(i,1);}
       }
@@ -222,7 +229,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
         if(player.position.distanceTo(item.group.position)<2.2){
           item.active=false;scene.remove(item.group);
           if(item.type==='medkit'){health=Math.min(100,health+35);message.textContent='MED KIT COLLECTED +35 HEALTH';}
-          else{weaponDamage=20;message.textContent='POWER WEAPON COLLECTED • DOUBLE DAMAGE';}
+          else{weaponBoost=2;message.textContent='POWER WEAPON COLLECTED • DOUBLE DAMAGE';}
           updateHud();setTimeout(()=>{if(!gameOver)message.textContent='COLLECT LOOT • ELIMINATE ALL ENEMIES';},2400);
         }
       }
