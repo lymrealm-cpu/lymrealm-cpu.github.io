@@ -56,14 +56,14 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
   const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-20,35,15);sun.castShadow=true;scene.add(sun);
 
   const mat=(color)=>new THREE.MeshStandardMaterial({color,roughness:.9});
-  const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180),mat(0x568b3b));
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(240,240),mat(0x568b3b));
   ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-  const grid=new THREE.GridHelper(180,36,0x789b55,0x789b55);grid.position.y=.02;scene.add(grid);
+  const grid=new THREE.GridHelper(240,48,0x789b55,0x789b55);grid.position.y=.02;scene.add(grid);
 
   // Training arena walls
   const wallMat=mat(0x9b8a68);
   function box(x,y,z,w,h,d,material){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;}
-  box(0,2,-42,86,4,2,wallMat);box(0,2,42,86,4,2,wallMat);box(-42,2,0,2,4,86,wallMat);box(42,2,0,2,4,86,wallMat);
+  box(0,2,-56,114,4,2,wallMat);box(0,2,56,114,4,2,wallMat);box(-56,2,0,2,4,114,wallMat);box(56,2,0,2,4,114,wallMat);
   // Simple cover buildings
   const buildingMat=mat(0xb9a17b), roofMat=mat(0x674d3c);
   function house(x,z){box(x,2,z,10,4,8,buildingMat);box(x,4.3,z,11,1,9,roofMat);box(x,1.1,z-4.06,2,2.2,.12,mat(0x493a2b));}
@@ -92,14 +92,17 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
     return g;
   }
   const player=makeFighter(0x2458b8);player.scale.setScalar(1.18);player.position.set(0,0,12);scene.add(player);
-  const enemy=makeFighter(0x9c2929);enemy.position.set(0,0,-18);scene.add(enemy);
-  let health=100,enemyHealth=100,gameOver=false;
+  const enemies=[[-12,-20],[0,-25],[13,-18]].map(([x,z],i)=>{
+    const mesh=makeFighter(i===0?0x9c2929:0x8b3333);mesh.position.set(x,0,z);scene.add(mesh);
+    return {mesh,health:100,lastShot:Date.now()+i*500,homeX:x};
+  });
+  let health=100,gameOver=false;
   const bullets=[],enemyBullets=[];
-  let enemyLastShot=0;
+  updateHud();
   const keys={};
   let joyX=0,joyY=0;
   const healthEl=document.getElementById('health'),enemyEl=document.getElementById('enemyHealth'),message=document.getElementById('message');
-  function updateHud(){healthEl.textContent=health;enemyEl.textContent=enemyHealth;}
+  function updateHud(){healthEl.textContent=health;enemyEl.textContent=enemies.filter(e=>e.health>0).length+' / 3';}
   const joystick=document.getElementById('joystick'),stick=document.getElementById('stick');
   let joyPointer=null;
   function moveStick(e){
@@ -127,7 +130,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
   const fire=document.getElementById('fire');
   fire.addEventListener('pointerdown',e=>{e.preventDefault();shoot();});
   fire.addEventListener('click',shoot);
-  function clampPlayer(){player.position.x=THREE.MathUtils.clamp(player.position.x,-37,37);player.position.z=THREE.MathUtils.clamp(player.position.z,-37,37);}
+  function clampPlayer(){player.position.x=THREE.MathUtils.clamp(player.position.x,-51,51);player.position.z=THREE.MathUtils.clamp(player.position.z,-51,51);}
   let cameraYaw=0,dragging=false,lastTouchX=0;
   renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastTouchX=e.clientX;renderer.domElement.setPointerCapture(e.pointerId);});
   renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;const delta=e.clientX-lastTouchX;lastTouchX=e.clientX;cameraYaw-=delta*.006;});
@@ -153,18 +156,21 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
       player.rotation.y=cameraYaw;
       if(keys.Space)shoot();
       clampPlayer();
-      // Enemy patrols and occasionally damages the player at close range
-      enemy.position.x=Math.sin(Date.now()*.00065)*9;
-      enemy.lookAt(player.position.x,enemy.position.y,player.position.z);
-      if(Date.now()-enemyLastShot>1700){
-        enemyLastShot=Date.now();
-        const shot=new THREE.Mesh(new THREE.SphereGeometry(.16,8,8),new THREE.MeshBasicMaterial({color:0xff5533}));
-        const start=enemy.position.clone().add(new THREE.Vector3(0,1.55,0));
-        const target=player.position.clone().add(new THREE.Vector3(0,1.35,0));
-        const aim=target.sub(start).normalize();
-        shot.position.copy(start);shot.userData.velocity=aim.multiplyScalar(.82);
-        scene.add(shot);enemyBullets.push(shot);
-      }
+      // Three enemy fighters patrol, aim and fire at the player
+      enemies.forEach((e,i)=>{
+        if(e.health<=0){e.mesh.visible=false;return;}
+        e.mesh.position.x=e.homeX+Math.sin(Date.now()*.00055+i*2)*4;
+        e.mesh.lookAt(player.position.x,e.mesh.position.y,player.position.z);
+        if(Date.now()-e.lastShot>1900+i*350){
+          e.lastShot=Date.now();
+          const shot=new THREE.Mesh(new THREE.SphereGeometry(.16,8,8),new THREE.MeshBasicMaterial({color:0xff5533}));
+          const start=e.mesh.position.clone().add(new THREE.Vector3(0,1.55,0));
+          const target=player.position.clone().add(new THREE.Vector3(0,1.35,0));
+          const aim=target.sub(start).normalize();
+          shot.position.copy(start);shot.userData.velocity=aim.multiplyScalar(.82);
+          scene.add(shot);enemyBullets.push(shot);
+        }
+      });
       for(let i=enemyBullets.length-1;i>=0;i--){
         const b=enemyBullets[i];b.position.addScaledVector(b.userData.velocity,60*dt);
         if(b.position.distanceTo(player.position.clone().add(new THREE.Vector3(0,1.2,0)))<1.15){
@@ -175,10 +181,11 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
       }
       for(let i=bullets.length-1;i>=0;i--){
         const b=bullets[i];b.position.addScaledVector(b.userData.velocity,60*dt);
-        if(b.position.distanceTo(enemy.position.clone().add(new THREE.Vector3(0,1,0)))<1.5){
-          enemyHealth=Math.max(0,enemyHealth-10);updateHud();scene.remove(b);bullets.splice(i,1);
-          if(enemyHealth===0){gameOver=true;message.textContent='VICTORY! YOU DEFEATED THE ENEMY';}
-        }else if(Math.abs(b.position.x)>50||Math.abs(b.position.z)>55){scene.remove(b);bullets.splice(i,1);}
+        const hit=enemies.find(e=>e.health>0&&b.position.distanceTo(e.mesh.position.clone().add(new THREE.Vector3(0,1,0)))<1.5);
+        if(hit){
+          hit.health=Math.max(0,hit.health-10);updateHud();scene.remove(b);bullets.splice(i,1);
+          if(enemies.every(e=>e.health===0)){gameOver=true;message.textContent='VICTORY! ALL ENEMIES ELIMINATED';}
+        }else if(Math.abs(b.position.x)>65||Math.abs(b.position.z)>65){scene.remove(b);bullets.splice(i,1);}
       }
       if(health===0){gameOver=true;message.textContent='YOU WERE ELIMINATED • RELOAD TO PLAY AGAIN';}
     }
