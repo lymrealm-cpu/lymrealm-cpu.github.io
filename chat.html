@@ -769,5 +769,36 @@ renderVoiceRoom = function(){
   #startSpeakingBtn,
   #releaseMicBtn { display: none !important; }
 </style>
+
+<script>
+/* LYM AUTH SCREEN BRIDGE FIX: connect the visible auth panels to the existing Supabase auth functions. */
+function lymShowAuthPanel(panel, heading){
+  document.getElementById("loginPanel").style.display = panel === "login" ? "block" : "none";
+  document.getElementById("signupPanel").style.display = panel === "signup" ? "block" : "none";
+  document.getElementById("forgotPanel").style.display = panel === "forgot" ? "block" : "none";
+  document.getElementById("passwordRecoveryPanel").style.display = panel === "recovery" ? "block" : "none";
+  document.getElementById("authHeading").textContent = heading;
+  document.getElementById("status").textContent = "";
+}
+function openSignupScreen(){ lymShowAuthPanel("signup", "Create Your Account"); }
+function openForgotScreen(){ lymShowAuthPanel("forgot", "Forgot Password"); }
+function showLoginScreen(){ lymShowAuthPanel("login", "Welcome to LYM REALM"); }
+async function submitSignupScreen(){
+  const email = document.getElementById("signupEmail").value.trim();
+  const password = document.getElementById("signupPassword").value;
+  if(!email || !password){ showStatus("Please enter your email and password."); return; }
+  if(password.length < 6){ showStatus("Password must be at least 6 characters."); return; }
+  document.getElementById("email").value = email;
+  document.getElementById("password").value = password;
+  try { await signup(); }
+  catch(error){ showStatus("Account creation failed: " + (error?.message || error)); }
+}
+async function submitForgotScreen(){
+  const email = document.getElementById("resetEmail").value.trim();
+  if(!email){ showStatus("Please enter your registered email address."); return; }
+  try { await sendPasswordReset(); }
+  catch(error){ showStatus("Password reset failed: " + (error?.message || error)); }
+}
+</script>
 </body>
 </html>
