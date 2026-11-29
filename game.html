@@ -93,7 +93,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
   const player=makeFighter(0x2458b8);player.scale.setScalar(1.18);player.position.set(0,0,12);scene.add(player);
   const enemy=makeFighter(0x9c2929);enemy.position.set(0,0,-18);scene.add(enemy);
   let health=100,enemyHealth=100,gameOver=false;
-  const bullets=[];
+  const bullets=[],enemyBullets=[];
+  let enemyLastShot=0;
   const keys={};
   const movement={forward:false,back:false,left:false,right:false};
   const healthEl=document.getElementById('health'),enemyEl=document.getElementById('enemyHealth'),message=document.getElementById('message');
@@ -114,7 +115,12 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
   fire.addEventListener('pointerdown',e=>{e.preventDefault();shoot();});
   fire.addEventListener('click',shoot);
   function clampPlayer(){player.position.x=THREE.MathUtils.clamp(player.position.x,-37,37);player.position.z=THREE.MathUtils.clamp(player.position.z,-37,37);}
-  let cameraYaw=0,dragging=false,lastTouchX=0;\n  renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastTouchX=e.clientX;renderer.domElement.setPointerCapture(e.pointerId);});\n  renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;const delta=e.clientX-lastTouchX;lastTouchX=e.clientX;cameraYaw-=delta*.006;});\n  const stopDrag=()=>dragging=false;\n  renderer.domElement.addEventListener('pointerup',stopDrag);renderer.domElement.addEventListener('pointercancel',stopDrag);renderer.domElement.addEventListener('lostpointercapture',stopDrag);\n  const clock=new THREE.Clock();
+  let cameraYaw=0,dragging=false,lastTouchX=0;
+  renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastTouchX=e.clientX;renderer.domElement.setPointerCapture(e.pointerId);});
+  renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;const delta=e.clientX-lastTouchX;lastTouchX=e.clientX;cameraYaw-=delta*.006;});
+  const stopDrag=()=>dragging=false;
+  renderer.domElement.addEventListener('pointerup',stopDrag);renderer.domElement.addEventListener('pointercancel',stopDrag);renderer.domElement.addEventListener('lostpointercapture',stopDrag);
+  const clock=new THREE.Clock();
   function animate(){
     requestAnimationFrame(animate);
     const dt=Math.min(clock.getDelta(),.04);
@@ -135,8 +141,24 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
       clampPlayer();
       // Enemy patrols and occasionally damages the player at close range
       enemy.position.x=Math.sin(Date.now()*.00065)*9;
-      enemy.rotation.y=Math.PI;
-      if(Math.hypot(enemy.position.x-player.position.x,enemy.position.z-player.position.z)<3&&Math.random()<.018){health=Math.max(0,health-1);updateHud();}
+      enemy.lookAt(player.position.x,enemy.position.y,player.position.z);
+      if(Date.now()-enemyLastShot>1700){
+        enemyLastShot=Date.now();
+        const shot=new THREE.Mesh(new THREE.SphereGeometry(.16,8,8),new THREE.MeshBasicMaterial({color:0xff5533}));
+        const start=enemy.position.clone().add(new THREE.Vector3(0,1.55,0));
+        const target=player.position.clone().add(new THREE.Vector3(0,1.35,0));
+        const aim=target.sub(start).normalize();
+        shot.position.copy(start);shot.userData.velocity=aim.multiplyScalar(.82);
+        scene.add(shot);enemyBullets.push(shot);
+      }
+      for(let i=enemyBullets.length-1;i>=0;i--){
+        const b=enemyBullets[i];b.position.addScaledVector(b.userData.velocity,60*dt);
+        if(b.position.distanceTo(player.position.clone().add(new THREE.Vector3(0,1.2,0)))<1.15){
+          health=Math.max(0,health-8);updateHud();scene.remove(b);enemyBullets.splice(i,1);
+        }else if(Math.abs(b.position.x)>50||Math.abs(b.position.z)>55){
+          scene.remove(b);enemyBullets.splice(i,1);
+        }
+      }
       for(let i=bullets.length-1;i>=0;i--){
         const b=bullets[i];b.position.addScaledVector(b.userData.velocity,60*dt);
         if(b.position.distanceTo(enemy.position.clone().add(new THREE.Vector3(0,1,0)))<1.5){
