@@ -23,6 +23,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
 .fire:active{background:#3277aacc}
 #actionButtons{display:flex;align-items:end;gap:12px;pointer-events:auto}
 #jump{width:66px;height:66px;border-radius:50%;background:#236c9dcc;color:#fff;border:2px solid #ffffffb8;font-size:13px;font-weight:bold;touch-action:none}
+#sprint{width:58px;height:58px;border-radius:50%;background:#b47719dd;color:#fff;border:2px solid #ffffffc9;font-size:12px;font-weight:900;touch-action:none}
 .fire{width:82px;height:82px;border-radius:50%;background:#b51d1dcc;font-size:16px;pointer-events:auto}
 #crosshair{position:fixed;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);pointer-events:none;z-index:5}
 #crosshair:before,#crosshair:after{content:'';position:absolute;background:#fff;box-shadow:0 0 3px #000}
@@ -39,12 +40,12 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
 <div id="crosshair"></div>
 <button id="switchWeapon">GUN ↻</button>
 <div id="stanceControls" aria-label="Player stance"><button class="stance-btn active" id="standBtn" title="Stand" aria-label="Stand">🧍</button><button class="stance-btn" id="crouchBtn" title="Crouch" aria-label="Crouch">🧎</button><button class="stance-btn" id="proneBtn" title="Prone" aria-label="Prone">🛌</button></div>
-<div id="help">MOVE: joystick / WASD<br>JUMP: blue button / J<br>FIRE: red button / Space<br>STANCE: icons / C<br>SWITCH: GUN / Q</div>
+<div id="help">MOVE: joystick / WASD<br>SPRINT: hold / Shift<br>JUMP: blue button / J<br>FIRE: red button / Space<br>STANCE: icons / C<br>SWITCH: GUN / Q</div>
 <div id="controls">
   <div id="joystick" aria-label="Movement joystick">
     <div id="stick"></div>
   </div>
-  <div id="actionButtons"><button id="jump">JUMP<br>⬆</button><button class="fire" id="fire">FIRE<br>🔫</button></div>
+  <div id="actionButtons"><button id="sprint">SPRINT<br>🏃</button><button id="jump">JUMP<br>⬆</button><button class="fire" id="fire">FIRE<br>🔫</button></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
@@ -169,7 +170,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
   }
   addPickup('medkit',-7,8);addPickup('medkit',24,5);addPickup('upgrade',8,-8);
   const keys={};
-  let joyX=0,joyY=0;
+  let joyX=0,joyY=0,sprinting=false;
   const healthEl=document.getElementById('health'),enemyEl=document.getElementById('enemyHealth'),message=document.getElementById('message'),weaponEl=document.getElementById('weaponLevel');
   function updateHud(){healthEl.textContent=health;enemyEl.textContent=enemies.filter(e=>e.health>0).length+' / 3';weaponEl.textContent=weapons[activeWeapon].name+(weaponBoost>1?' +POWER':'');}
   updateHud();
@@ -189,6 +190,12 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
   window.addEventListener('pointerup',releaseStick);window.addEventListener('pointercancel',releaseStick);
   addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();});
   addEventListener('keyup',e=>keys[e.code]=false);
+  const sprintButton=document.getElementById('sprint');
+  const setSprint=value=>{sprinting=value;sprintButton.style.background=value?'#e3a52ddd':'#b47719dd';};
+  sprintButton.addEventListener('pointerdown',e=>{e.preventDefault();setSprint(true);});
+  ['pointerup','pointercancel','pointerleave'].forEach(type=>sprintButton.addEventListener(type,()=>setSprint(false)));
+  addEventListener('keydown',e=>{if(e.code==='ShiftLeft'||e.code==='ShiftRight')setSprint(true);});
+  addEventListener('keyup',e=>{if(e.code==='ShiftLeft'||e.code==='ShiftRight')setSprint(false);});
   let lastShot=0,flashUntil=0;
   function shoot(){
     if(gameOver||Date.now()-lastShot<weapons[activeWeapon].cooldown)return;lastShot=Date.now();flashUntil=Date.now()+75;player.userData.muzzleFlash.visible=true;player.userData.weapon.position.z=-.84;
@@ -240,7 +247,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
         const len=Math.hypot(sx,sz);sx/=len;sz/=len;
         const sin=Math.sin(cameraYaw),cos=Math.cos(cameraYaw);
         const dx=sx*cos-sz*sin,dz=sx*sin+sz*cos;
-        const moveSpeed=[9,5.2,2.4][stance];
+        const moveSpeed=[sprinting?13.5:9,5.2,2.4][stance];
         const stepX=dx*moveSpeed*dt,stepZ=dz*moveSpeed*dt;
         const blocked=(px,pz)=>houseWalls.some(w=>Math.abs(px-w.x)<w.w/2+.55&&Math.abs(pz-w.z)<w.d/2+.55);
         if(!blocked(player.position.x+stepX,player.position.z))player.position.x+=stepX;
