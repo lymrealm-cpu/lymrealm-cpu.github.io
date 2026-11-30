@@ -256,8 +256,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
       if(keys.Space)shoot();
       let floorY=0;
       const inStairX=player.position.x>-20.4&&player.position.x<-17.8;
-      const stairProgress=(-17.55-player.position.z)/.78;
-      if(inStairX&&stairProgress>=0&&stairProgress<7)floorY=Math.max(floorY,Math.min(2.66,Math.floor(stairProgress)*.38+.38));
+      const stairProgress=(-15.55-player.position.z)/.78;
+      if(inStairX&&stairProgress>=0&&stairProgress<7)floorY=Math.max(floorY,Math.min(2.66,Math.floor(stairProgress)*.38+.44));
       const onUpperDeck=player.position.x>-21.3&&player.position.x<-14.4&&player.position.z>-23.65&&player.position.z<-20.45;
       if(onUpperDeck)floorY=2.78;
       player.position.y+=verticalSpeed*dt;
