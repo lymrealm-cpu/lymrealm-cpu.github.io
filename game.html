@@ -11,6 +11,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
 #hud{position:fixed;top:12px;left:0;width:100%;display:flex;justify-content:space-between;align-items:center;padding:0 14px;color:#fff;text-shadow:0 2px 4px #000;pointer-events:none}
 #brand{font-weight:900;font-size:18px;letter-spacing:1px}
 #stats{font-size:13px;text-align:right;line-height:1.6}
+#reload{position:fixed;top:105px;left:14px;z-index:6;padding:10px 13px;border:2px solid #ffffffc9;border-radius:11px;background:#245b35dd;color:#fff;font-size:12px;font-weight:900;touch-action:manipulation}
 #switchWeapon{position:fixed;top:105px;right:14px;z-index:6;padding:10px 13px;border:2px solid #ffffffc9;border-radius:11px;background:#182b3ddd;color:#fff;font-size:12px;font-weight:900;letter-spacing:.5px;box-shadow:0 2px 8px #0008;touch-action:manipulation}
 #stanceControls{position:fixed;top:157px;right:14px;z-index:6;display:flex;gap:7px}
 .stance-btn{width:43px;height:43px;border:2px solid #ffffffc9;border-radius:11px;background:#263d2ddd;color:#fff;font-size:22px;font-weight:900;box-shadow:0 2px 8px #0008;touch-action:manipulation}
@@ -35,10 +36,10 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
 </head>
 <body>
 <div id="game"></div>
-<div id="hud"><div id="brand">♛ LYM REALM BATTLE</div><div id="stats">HEALTH: <span id="health">100</span><br>ENEMIES: <span id="enemyHealth">3 / 3</span><br>WEAPON: <span id="weaponLevel">RIFLE</span></div></div>
+<div id="hud"><div id="brand">♛ LYM REALM BATTLE</div><div id="stats">HEALTH: <span id="health">100</span><br>AMMO: <span id="ammo">30 / 120</span><br>ENEMIES: <span id="enemyHealth">3 / 3</span><br>WEAPON: <span id="weaponLevel">RIFLE</span></div></div>
 <div id="message">THIRD-PERSON TRAINING • TAKE DOWN THE ENEMY</div>
 <div id="crosshair"></div>
-<button id="switchWeapon">GUN ↻</button>
+<button id="reload">RELOAD ↻</button><button id="switchWeapon">GUN ↻</button>
 <div id="stanceControls" aria-label="Player stance"><button class="stance-btn active" id="standBtn" title="Stand" aria-label="Stand">🧍</button><button class="stance-btn" id="crouchBtn" title="Crouch" aria-label="Crouch">🧎</button><button class="stance-btn" id="proneBtn" title="Prone" aria-label="Prone">🛌</button></div>
 <div id="help">MOVE: joystick / WASD<br>SPRINT: hold / Shift<br>JUMP: blue button / J<br>FIRE: red button / Space<br>STANCE: icons / C<br>SWITCH: GUN / Q</div>
 <div id="controls">
@@ -140,8 +141,10 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
     return {mesh,health:100,lastShot:Date.now()+i*500,homeX:x};
   });
   let health=100,gameOver=false,weaponBoost=1;
-  const weapons=[{name:"RIFLE",damage:10,cooldown:260,speed:1.35},{name:"SHOTGUN",damage:24,cooldown:700,speed:1.15}];
+  const weapons=[{name:"RIFLE",damage:10,cooldown:260,speed:1.35,mag:30,reload:1400},{name:"SHOTGUN",damage:24,cooldown:700,speed:1.15,mag:5,reload:1900}];
   let activeWeapon=0;
+  const ammo=[30,5],reserveAmmo=[120,30];
+  let reloadEnd=0;
   let verticalSpeed=0,stance=0;
   const stanceNames=["STAND","CROUCH","PRONE"];
   function setStance(next){
@@ -172,7 +175,11 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
   const keys={};
   let joyX=0,joyY=0,sprinting=false;
   const healthEl=document.getElementById('health'),enemyEl=document.getElementById('enemyHealth'),message=document.getElementById('message'),weaponEl=document.getElementById('weaponLevel');
-  function updateHud(){healthEl.textContent=health;enemyEl.textContent=enemies.filter(e=>e.health>0).length+' / 3';weaponEl.textContent=weapons[activeWeapon].name+(weaponBoost>1?' +POWER':'');}
+  const ammoEl=document.getElementById("ammo");
+  function updateHud(){healthEl.textContent=health;enemyEl.textContent=enemies.filter(e=>e.health>0).length+' / 3';weaponEl.textContent=weapons[activeWeapon].name+(weaponBoost>1?' +POWER':'');ammoEl.textContent=ammo[activeWeapon]+' / '+reserveAmmo[activeWeapon];}
+  function reloadWeapon(){if(gameOver||reloadEnd>Date.now()||ammo[activeWeapon]>=weapons[activeWeapon].mag||reserveAmmo[activeWeapon]<=0)return;reloadEnd=Date.now()+weapons[activeWeapon].reload;message.textContent="RELOADING...";}
+  document.getElementById("reload").addEventListener("click",reloadWeapon);
+  addEventListener("keydown",e=>{if(e.code==="KeyR")reloadWeapon();});
   updateHud();
   const joystick=document.getElementById('joystick'),stick=document.getElementById('stick');
   let joyPointer=null;
@@ -200,7 +207,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
   addEventListener('keyup',e=>{if(e.code==='ShiftLeft'||e.code==='ShiftRight')setSprint(false);});
   let lastShot=0,flashUntil=0;
   function shoot(){
-    if(gameOver||Date.now()-lastShot<weapons[activeWeapon].cooldown)return;lastShot=Date.now();flashUntil=Date.now()+75;player.userData.muzzleFlash.visible=true;player.userData.weapon.position.z=-.84;
+    if(gameOver||reloadEnd>Date.now()||Date.now()-lastShot<weapons[activeWeapon].cooldown)return;if(ammo[activeWeapon]<=0){reloadWeapon();return;}ammo[activeWeapon]--;updateHud();lastShot=Date.now();flashUntil=Date.now()+75;player.userData.muzzleFlash.visible=true;player.userData.weapon.position.z=-.84;
     player.userData.muzzleFlash.scale.setScalar(activeWeapon===0?1:1.45);
     const bullet=new THREE.Mesh(new THREE.SphereGeometry(activeWeapon===0?.14:.2,8,8),new THREE.MeshBasicMaterial({color:activeWeapon===0?0xffe36a:0xffa34a}));
     const liveTargets=enemies.filter(e=>e.health>0);
@@ -238,6 +245,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
     requestAnimationFrame(animate);
     const dt=Math.min(clock.getDelta(),.04);
     if(!gameOver){
+      if(reloadEnd&&Date.now()>=reloadEnd){const need=weapons[activeWeapon].mag-ammo[activeWeapon],loaded=Math.min(need,reserveAmmo[activeWeapon]);ammo[activeWeapon]+=loaded;reserveAmmo[activeWeapon]-=loaded;reloadEnd=0;updateHud();message.textContent="RELOAD COMPLETE";}
       let sx=joyX,sz=joyY;
       if(keys.ArrowLeft||keys.KeyA)sx-=1;
       if(keys.ArrowRight||keys.KeyD)sx+=1;
