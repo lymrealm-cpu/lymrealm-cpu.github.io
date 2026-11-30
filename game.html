@@ -84,9 +84,12 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
     const torso=new THREE.Mesh(new THREE.BoxGeometry(.9,1.25,.48),mat(color));torso.position.y=1.45;torso.castShadow=true;g.add(torso);
     const head=new THREE.Mesh(new THREE.SphereGeometry(.32,16,12),mat(0xd69b70));head.position.y=2.28;g.add(head);
     const helmet=new THREE.Mesh(new THREE.SphereGeometry(.35,16,10,0,Math.PI*2,0,Math.PI/2),mat(0x354b3c));helmet.position.y=2.38;g.add(helmet);
+    const legs=[],arms=[];
     for(const side of [-1,1]){
-      const leg=new THREE.Mesh(new THREE.BoxGeometry(.3,.8,.35),mat(0x303b42));leg.position.set(side*.24,.42,0);g.add(leg);
-      const arm=new THREE.Mesh(new THREE.BoxGeometry(.25,.85,.28),mat(color));arm.position.set(side*.58,1.55,-.03);g.add(arm);
+      const legPivot=new THREE.Group();legPivot.position.set(side*.24,.82,0);g.add(legPivot);
+      const leg=new THREE.Mesh(new THREE.BoxGeometry(.3,.8,.35),mat(0x303b42));leg.position.y=-.4;leg.castShadow=true;legPivot.add(leg);legs.push(legPivot);
+      const armPivot=new THREE.Group();armPivot.position.set(side*.58,1.9,-.03);g.add(armPivot);
+      const arm=new THREE.Mesh(new THREE.BoxGeometry(.25,.85,.28),mat(color));arm.position.y=-.4;arm.castShadow=true;armPivot.add(arm);arms.push(armPivot);
     }
     const rifleGroup=new THREE.Group();g.add(rifleGroup);
     const gun=box(0,0,0,.2,.2,1.15,mat(0x20252a));gun.position.set(0,1.55,-.72);rifleGroup.add(gun);
@@ -101,6 +104,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
     const flash=new THREE.Mesh(new THREE.SphereGeometry(.23,10,8),new THREE.MeshBasicMaterial({color:0xffc247}));
     flash.position.set(0,1.55,-1.78);flash.visible=false;g.add(flash);
     g.userData.weapon=gun;g.userData.rifleGroup=rifleGroup;g.userData.shotgunGroup=shotgunGroup;g.userData.muzzleFlash=flash;
+    g.userData.legs=legs;g.userData.arms=arms;
     return g;
   }
   const player=makeFighter(0x2458b8);player.scale.setScalar(1.18);player.position.set(0,0,12);scene.add(player);
@@ -179,6 +183,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
   const stopDrag=()=>dragging=false;
   renderer.domElement.addEventListener('pointerup',stopDrag);renderer.domElement.addEventListener('pointercancel',stopDrag);renderer.domElement.addEventListener('lostpointercapture',stopDrag);
   const clock=new THREE.Clock();
+  let runPhase=0;
   function animate(){
     requestAnimationFrame(animate);
     const dt=Math.min(clock.getDelta(),.04);
@@ -189,12 +194,19 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
       if(keys.ArrowUp||keys.KeyW)sz-=1;
       if(keys.ArrowDown||keys.KeyS)sz+=1;
       sx=THREE.MathUtils.clamp(sx,-1,1);sz=THREE.MathUtils.clamp(sz,-1,1);
-      if(sx||sz){
+      const moving=Math.hypot(sx,sz)>.12;
+      if(moving){
         const len=Math.hypot(sx,sz);sx/=len;sz/=len;
         const sin=Math.sin(cameraYaw),cos=Math.cos(cameraYaw);
         const dx=sx*cos-sz*sin,dz=sx*sin+sz*cos;
         player.position.x+=dx*9*dt;player.position.z+=dz*9*dt;
+        runPhase+=dt*11;
       }
+      const stride=moving?Math.sin(runPhase)*.62:0;
+      player.userData.legs[0].rotation.x=stride;
+      player.userData.legs[1].rotation.x=-stride;
+      player.userData.arms[0].rotation.x=THREE.MathUtils.lerp(player.userData.arms[0].rotation.x,moving?-.25:0,.16);
+      player.userData.arms[1].rotation.x=THREE.MathUtils.lerp(player.userData.arms[1].rotation.x,moving?-.25:0,.16);
       player.rotation.y=cameraYaw;
       if(keys.Space)shoot();
       player.position.y+=verticalSpeed*dt;
