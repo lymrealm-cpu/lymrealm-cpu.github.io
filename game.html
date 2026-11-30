@@ -74,8 +74,20 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
   box(0,2,-56,114,4,2,wallMat);box(0,2,56,114,4,2,wallMat);box(-56,2,0,2,4,114,wallMat);box(56,2,0,2,4,114,wallMat);
   // Simple cover buildings
   const buildingMat=mat(0xb9a17b), roofMat=mat(0x674d3c);
-  const coverVolumes=[];
-  function house(x,z){box(x,2,z,10,4,8,buildingMat);box(x,4.3,z,11,1,9,roofMat);box(x,1.1,z-4.06,2,2.2,.12,mat(0x493a2b));coverVolumes.push({x,z,w:10,d:8,h:4});}
+  const coverVolumes=[],houseWalls=[];
+  function house(x,z){
+    const wall=(wx,wz,w,d)=>{box(wx,2,wz,w,4,d,buildingMat);houseWalls.push({x:wx,z:wz,w,d});};
+    box(x,.12,z,9.8,.24,7.8,mat(0x77736a));
+    wall(x,z-3.9,10,.25);
+    wall(x-4.875,z, .25,7.8);
+    wall(x+4.875,z, .25,7.8);
+    // Front wall has a wide central doorway so the player can enter.
+    wall(x-3.7,z+3.9,2.6,.25);
+    wall(x+3.7,z+3.9,2.6,.25);
+    box(x,4.15,z,11,.35,9,roofMat);
+    box(x,1.25,z+3.78,2.2,2.5,.12,mat(0x493a2b));
+    coverVolumes.push({x,z,w:10,d:8,h:4});
+  }
   house(-18,-20);house(19,-25);house(-20,19);house(20,18);
   // Trees around the practice area
   for(let i=0;i<24;i++){
@@ -220,7 +232,10 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
         const sin=Math.sin(cameraYaw),cos=Math.cos(cameraYaw);
         const dx=sx*cos-sz*sin,dz=sx*sin+sz*cos;
         const moveSpeed=[9,5.2,2.4][stance];
-        player.position.x+=dx*moveSpeed*dt;player.position.z+=dz*moveSpeed*dt;
+        const stepX=dx*moveSpeed*dt,stepZ=dz*moveSpeed*dt;
+        const blocked=(px,pz)=>houseWalls.some(w=>Math.abs(px-w.x)<w.w/2+.55&&Math.abs(pz-w.z)<w.d/2+.55);
+        if(!blocked(player.position.x+stepX,player.position.z))player.position.x+=stepX;
+        if(!blocked(player.position.x,player.position.z+stepZ))player.position.z+=stepZ;
         runPhase+=dt*11;
       }
       const stride=moving?Math.sin(runPhase)*.62:0;
