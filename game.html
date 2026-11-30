@@ -84,7 +84,16 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
     // Front wall has a wide central doorway so the player can enter.
     wall(x-3.7,z+3.9,2.6,.25);
     wall(x+3.7,z+3.9,2.6,.25);
-    box(x,4.15,z,11,.35,9,roofMat);
+    // Second-floor deck and roof on the first training house.
+    if(x===-18&&z===-20){
+      const stairMat=mat(0x806044),upperMat=mat(0x9a8667);
+      for(let i=0;i<7;i++)box(x-2.45,.22+i*.38,z+2.45-i*.78,2.2,.44,.92,stairMat);
+      box(x+.95,2.78,z-2.15,6.9,.25,3.25,upperMat);
+      box(x,5.35,z,11,.35,9,roofMat);
+      box(x-3.55,1.65,z-.05,.12,3.1,6.1,mat(0x493a2b));
+    }else{
+      box(x,4.15,z,11,.35,9,roofMat);
+    }
     box(x,1.25,z+3.78,2.2,2.5,.12,mat(0x493a2b));
     coverVolumes.push({x,z,w:10,d:8,h:4});
   }
@@ -245,9 +254,15 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
       player.userData.arms[1].rotation.x=THREE.MathUtils.lerp(player.userData.arms[1].rotation.x,moving?-.25:0,.16);
       player.rotation.y=cameraYaw;
       if(keys.Space)shoot();
+      let floorY=0;
+      const inStairX=player.position.x>-21.9&&player.position.x<-19.0;
+      const stairProgress=(-17.55-player.position.z)/.78;
+      if(inStairX&&stairProgress>=0&&stairProgress<7)floorY=Math.max(floorY,Math.min(2.66,Math.floor(stairProgress)*.38+.38));
+      const onUpperDeck=player.position.x>-21.3&&player.position.x<-14.4&&player.position.z>-23.65&&player.position.z<-20.45;
+      if(onUpperDeck)floorY=2.78;
       player.position.y+=verticalSpeed*dt;
       verticalSpeed-=21*dt;
-      if(player.position.y<0){player.position.y=0;verticalSpeed=0;}
+      if(player.position.y<floorY){player.position.y=floorY;verticalSpeed=0;}
       clampPlayer();
       // Three enemy fighters patrol, aim and fire at the player
       enemies.forEach((e,i)=>{
