@@ -12,7 +12,9 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
 #brand{font-weight:900;font-size:18px;letter-spacing:1px}
 #stats{font-size:13px;text-align:right;line-height:1.6}
 #switchWeapon{position:fixed;top:105px;right:14px;z-index:6;padding:10px 13px;border:2px solid #ffffffc9;border-radius:11px;background:#182b3ddd;color:#fff;font-size:12px;font-weight:900;letter-spacing:.5px;box-shadow:0 2px 8px #0008;touch-action:manipulation}
-#stanceControls{position:fixed;top:157px;right:14px;z-index:6;display:flex;gap:7px}\n.stance-btn{width:43px;height:43px;border:2px solid #ffffffc9;border-radius:11px;background:#263d2ddd;color:#fff;font-size:22px;font-weight:900;box-shadow:0 2px 8px #0008;touch-action:manipulation}\n.stance-btn.active{background:#d18a22;border-color:#fff;transform:scale(1.08)}
+#stanceControls{position:fixed;top:157px;right:14px;z-index:6;display:flex;gap:7px}
+.stance-btn{width:43px;height:43px;border:2px solid #ffffffc9;border-radius:11px;background:#263d2ddd;color:#fff;font-size:22px;font-weight:900;box-shadow:0 2px 8px #0008;touch-action:manipulation}
+.stance-btn.active{background:#d18a22;border-color:#fff;transform:scale(1.08)}
 #message{position:fixed;top:68px;left:0;width:100%;text-align:center;color:#fff;font-weight:bold;text-shadow:0 2px 5px #000;font-size:14px;pointer-events:none}
 #controls{position:fixed;bottom:18px;left:0;width:100%;display:flex;justify-content:space-between;align-items:end;padding:0 18px;pointer-events:none}
 #joystick{width:138px;height:138px;border:3px solid #ffffffa8;border-radius:50%;background:#101b2a88;position:relative;pointer-events:auto;touch-action:none;box-shadow:inset 0 0 18px #0008}
@@ -72,7 +74,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
   box(0,2,-56,114,4,2,wallMat);box(0,2,56,114,4,2,wallMat);box(-56,2,0,2,4,114,wallMat);box(56,2,0,2,4,114,wallMat);
   // Simple cover buildings
   const buildingMat=mat(0xb9a17b), roofMat=mat(0x674d3c);
-  function house(x,z){box(x,2,z,10,4,8,buildingMat);box(x,4.3,z,11,1,9,roofMat);box(x,1.1,z-4.06,2,2.2,.12,mat(0x493a2b));}
+  const coverVolumes=[];
+  function house(x,z){box(x,2,z,10,4,8,buildingMat);box(x,4.3,z,11,1,9,roofMat);box(x,1.1,z-4.06,2,2.2,.12,mat(0x493a2b));coverVolumes.push({x,z,w:10,d:8,h:4});}
   house(-18,-20);house(19,-25);house(-20,19);house(20,18);
   // Trees around the practice area
   for(let i=0;i<24;i++){
@@ -119,14 +122,14 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
   let activeWeapon=0;
   let verticalSpeed=0,stance=0;
   const stanceNames=["STAND","CROUCH","PRONE"];
-  function setStance(){
-    stance=(stance+1)%3;
+  function setStance(next){
+    stance=Number.isInteger(next)?THREE.MathUtils.clamp(next,0,2):(stance+1)%3;
     const factors=[1,.72,.43];
     player.scale.y=1.18*factors[stance];
     player.userData.torso.rotation.x=stance===2?1.25:0;
     player.userData.head.position.y=stance===0?2.28:stance===1?1.72:1.05;
     player.userData.helmet.position.y=player.userData.head.position.y+.1;
-    document.getElementById("stance").textContent=stanceNames[stance];
+    document.querySelectorAll(".stance-btn").forEach((button,i)=>button.classList.toggle("active",i===stance));
     message.textContent=stanceNames[stance]+" POSITION";
   }
   const bullets=[],enemyBullets=[];
@@ -180,7 +183,9 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
     bullet.userData.velocity=direction.multiplyScalar(weapons[activeWeapon].speed);scene.add(bullet);bullets.push(bullet);
   }
   const fire=document.getElementById('fire');
-  document.getElementById("standBtn").addEventListener("click",()=>setStance(0));\n  document.getElementById("crouchBtn").addEventListener("click",()=>setStance(1));\n  document.getElementById("proneBtn").addEventListener("click",()=>setStance(2));
+  document.getElementById("standBtn").addEventListener("click",()=>setStance(0));
+  document.getElementById("crouchBtn").addEventListener("click",()=>setStance(1));
+  document.getElementById("proneBtn").addEventListener("click",()=>setStance(2));
   addEventListener("keydown",e=>{if(e.code==="KeyC")setStance();});
   function switchWeapon(){activeWeapon=(activeWeapon+1)%weapons.length;player.userData.rifleGroup.visible=activeWeapon===0;player.userData.shotgunGroup.visible=activeWeapon===1;player.userData.weapon=activeWeapon===0?player.userData.rifleGroup.children[0]:player.userData.shotgunGroup.children[0];updateHud();message.textContent=weapons[activeWeapon].name+' EQUIPPED';}
   document.getElementById('switchWeapon').addEventListener('click',switchWeapon);
@@ -246,6 +251,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
       });
       for(let i=enemyBullets.length-1;i>=0;i--){
         const b=enemyBullets[i];b.position.addScaledVector(b.userData.velocity,60*dt);
+        const blockedByBuilding=coverVolumes.some(v=>Math.abs(b.position.x-v.x)<v.w/2&&Math.abs(b.position.z-v.z)<v.d/2&&b.position.y<v.h);
+        if(blockedByBuilding){scene.remove(b);enemyBullets.splice(i,1);continue;}
         if(b.position.distanceTo(player.position.clone().add(new THREE.Vector3(0,1.2,0)))<1.15){
           health=Math.max(0,health-8);updateHud();scene.remove(b);enemyBullets.splice(i,1);
         }else if(Math.abs(b.position.x)>50||Math.abs(b.position.z)>55){
