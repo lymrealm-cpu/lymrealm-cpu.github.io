@@ -12,6 +12,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
 #brand{font-weight:900;font-size:18px;letter-spacing:1px}
 #stats{font-size:13px;text-align:right;line-height:1.6}
 #switchWeapon{position:fixed;top:105px;right:14px;z-index:6;padding:10px 13px;border:2px solid #ffffffc9;border-radius:11px;background:#182b3ddd;color:#fff;font-size:12px;font-weight:900;letter-spacing:.5px;box-shadow:0 2px 8px #0008;touch-action:manipulation}
+#stance{position:fixed;top:157px;right:14px;z-index:6;min-width:86px;padding:10px 12px;border:2px solid #ffffffc9;border-radius:11px;background:#263d2ddd;color:#fff;font-size:12px;font-weight:900;box-shadow:0 2px 8px #0008;touch-action:manipulation}
 #message{position:fixed;top:68px;left:0;width:100%;text-align:center;color:#fff;font-weight:bold;text-shadow:0 2px 5px #000;font-size:14px;pointer-events:none}
 #controls{position:fixed;bottom:18px;left:0;width:100%;display:flex;justify-content:space-between;align-items:end;padding:0 18px;pointer-events:none}
 #joystick{width:138px;height:138px;border:3px solid #ffffffa8;border-radius:50%;background:#101b2a88;position:relative;pointer-events:auto;touch-action:none;box-shadow:inset 0 0 18px #0008}
@@ -35,7 +36,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
 <div id="message">THIRD-PERSON TRAINING • TAKE DOWN THE ENEMY</div>
 <div id="crosshair"></div>
 <button id="switchWeapon">GUN ↻</button>
-<div id="help">MOVE: joystick / WASD<br>JUMP: blue button / J<br>FIRE: red button / Space<br>SWITCH: GUN / Q</div>
+<button id="stance">STAND</button>
+<div id="help">MOVE: joystick / WASD<br>JUMP: blue button / J<br>FIRE: red button / Space<br>STANCE: button / C<br>SWITCH: GUN / Q</div>
 <div id="controls">
   <div id="joystick" aria-label="Movement joystick">
     <div id="stick"></div>
@@ -81,9 +83,9 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
   }
   function makeFighter(color){
     const g=new THREE.Group();
-    const torso=new THREE.Mesh(new THREE.BoxGeometry(.9,1.25,.48),mat(color));torso.position.y=1.45;torso.castShadow=true;g.add(torso);
-    const head=new THREE.Mesh(new THREE.SphereGeometry(.32,16,12),mat(0xd69b70));head.position.y=2.28;g.add(head);
-    const helmet=new THREE.Mesh(new THREE.SphereGeometry(.35,16,10,0,Math.PI*2,0,Math.PI/2),mat(0x354b3c));helmet.position.y=2.38;g.add(helmet);
+    const torso=new THREE.Mesh(new THREE.BoxGeometry(.9,1.25,.48),mat(color));torso.position.y=1.45;torso.castShadow=true;g.add(torso);g.userData.torso=torso;
+    const head=new THREE.Mesh(new THREE.SphereGeometry(.32,16,12),mat(0xd69b70));head.position.y=2.28;g.add(head);g.userData.head=head;
+    const helmet=new THREE.Mesh(new THREE.SphereGeometry(.35,16,10,0,Math.PI*2,0,Math.PI/2),mat(0x354b3c));helmet.position.y=2.38;g.add(helmet);g.userData.helmet=helmet;
     const legs=[],arms=[];
     for(const side of [-1,1]){
       const legPivot=new THREE.Group();legPivot.position.set(side*.24,.82,0);g.add(legPivot);
@@ -115,7 +117,18 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
   let health=100,gameOver=false,weaponBoost=1;
   const weapons=[{name:"RIFLE",damage:10,cooldown:260,speed:1.35},{name:"SHOTGUN",damage:24,cooldown:700,speed:1.15}];
   let activeWeapon=0;
-  let verticalSpeed=0;
+  let verticalSpeed=0,stance=0;
+  const stanceNames=["STAND","CROUCH","PRONE"];
+  function setStance(){
+    stance=(stance+1)%3;
+    const factors=[1,.72,.43];
+    player.scale.y=1.18*factors[stance];
+    player.userData.torso.rotation.x=stance===2?1.25:0;
+    player.userData.head.position.y=stance===0?2.28:stance===1?1.72:1.05;
+    player.userData.helmet.position.y=player.userData.head.position.y+.1;
+    document.getElementById("stance").textContent=stanceNames[stance];
+    message.textContent=stanceNames[stance]+" POSITION";
+  }
   const bullets=[],enemyBullets=[];
   const pickups=[];
   function addPickup(type,x,z){
@@ -167,6 +180,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
     bullet.userData.velocity=direction.multiplyScalar(weapons[activeWeapon].speed);scene.add(bullet);bullets.push(bullet);
   }
   const fire=document.getElementById('fire');
+  document.getElementById("stance").addEventListener("click",setStance);
+  addEventListener("keydown",e=>{if(e.code==="KeyC")setStance();});
   function switchWeapon(){activeWeapon=(activeWeapon+1)%weapons.length;player.userData.rifleGroup.visible=activeWeapon===0;player.userData.shotgunGroup.visible=activeWeapon===1;player.userData.weapon=activeWeapon===0?player.userData.rifleGroup.children[0]:player.userData.shotgunGroup.children[0];updateHud();message.textContent=weapons[activeWeapon].name+' EQUIPPED';}
   document.getElementById('switchWeapon').addEventListener('click',switchWeapon);
   addEventListener('keydown',e=>{if(e.code==='KeyQ')switchWeapon();});
@@ -199,7 +214,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
         const len=Math.hypot(sx,sz);sx/=len;sz/=len;
         const sin=Math.sin(cameraYaw),cos=Math.cos(cameraYaw);
         const dx=sx*cos-sz*sin,dz=sx*sin+sz*cos;
-        player.position.x+=dx*9*dt;player.position.z+=dz*9*dt;
+        const moveSpeed=[9,5.2,2.4][stance];
+        player.position.x+=dx*moveSpeed*dt;player.position.z+=dz*moveSpeed*dt;
         runPhase+=dt*11;
       }
       const stride=moving?Math.sin(runPhase)*.62:0;
