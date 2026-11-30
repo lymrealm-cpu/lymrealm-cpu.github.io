@@ -191,9 +191,11 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
   addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();});
   addEventListener('keyup',e=>keys[e.code]=false);
   const sprintButton=document.getElementById('sprint');
-  const setSprint=value=>{sprinting=value;sprintButton.style.background=value?'#e3a52ddd':'#b47719dd';};
-  sprintButton.addEventListener('pointerdown',e=>{e.preventDefault();setSprint(true);});
-  ['pointerup','pointercancel','pointerleave'].forEach(type=>sprintButton.addEventListener(type,()=>setSprint(false)));
+  const setSprint=value=>{sprinting=value;sprintButton.style.background=value?'#e3a52ddd':'#b47719dd';sprintButton.style.transform=value?'scale(1.08)':'scale(1)';};
+  sprintButton.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();sprintButton.setPointerCapture(e.pointerId);setSprint(true);});
+  sprintButton.addEventListener('pointerup',()=>setSprint(false));
+  sprintButton.addEventListener('pointercancel',()=>setSprint(false));
+  addEventListener('blur',()=>setSprint(false));
   addEventListener('keydown',e=>{if(e.code==='ShiftLeft'||e.code==='ShiftRight')setSprint(true);});
   addEventListener('keyup',e=>{if(e.code==='ShiftLeft'||e.code==='ShiftRight')setSprint(false);});
   let lastShot=0,flashUntil=0;
@@ -247,7 +249,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
         const len=Math.hypot(sx,sz);sx/=len;sz/=len;
         const sin=Math.sin(cameraYaw),cos=Math.cos(cameraYaw);
         const dx=sx*cos-sz*sin,dz=sx*sin+sz*cos;
-        const moveSpeed=[sprinting?13.5:9,5.2,2.4][stance];
+        const moveSpeed=[sprinting?17:9,5.2,2.4][stance];
         const stepX=dx*moveSpeed*dt,stepZ=dz*moveSpeed*dt;
         const blocked=(px,pz)=>houseWalls.some(w=>Math.abs(px-w.x)<w.w/2+.55&&Math.abs(pz-w.z)<w.d/2+.55);
         if(!blocked(player.position.x+stepX,player.position.z))player.position.x+=stepX;
