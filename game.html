@@ -218,9 +218,9 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
   jumpButton.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();jump();});
   addEventListener('keydown',e=>{if(e.code==='KeyJ')jump();});
   function clampPlayer(){player.position.x=THREE.MathUtils.clamp(player.position.x,-51,51);player.position.z=THREE.MathUtils.clamp(player.position.z,-51,51);}
-  let cameraYaw=0,dragging=false,lastTouchX=0;
-  renderer.domElement.addEventListener('pointerdown',e=>{if(e.target!==renderer.domElement)return;dragging=true;lastTouchX=e.clientX;renderer.domElement.setPointerCapture(e.pointerId);});
-  renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;const delta=e.clientX-lastTouchX;lastTouchX=e.clientX;cameraYaw-=delta*.006;});
+  let cameraYaw=0,cameraPitch=0,dragging=false,lastTouchX=0,lastTouchY=0;
+  renderer.domElement.addEventListener('pointerdown',e=>{if(e.target!==renderer.domElement)return;dragging=true;lastTouchX=e.clientX;lastTouchY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);});
+  renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;const deltaX=e.clientX-lastTouchX,deltaY=e.clientY-lastTouchY;lastTouchX=e.clientX;lastTouchY=e.clientY;cameraYaw-=deltaX*.006;cameraPitch=THREE.MathUtils.clamp(cameraPitch+deltaY*.004,-.38,.62);});
   const stopDrag=()=>dragging=false;
   renderer.domElement.addEventListener('pointerup',stopDrag);renderer.domElement.addEventListener('pointercancel',stopDrag);renderer.domElement.addEventListener('lostpointercapture',stopDrag);
   const clock=new THREE.Clock();
@@ -311,7 +311,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83c9ef;fon
     }
     if(Date.now()>flashUntil)player.userData.muzzleFlash.visible=false;
     player.userData.weapon.position.z=THREE.MathUtils.lerp(player.userData.weapon.position.z,activeWeapon===0?-.72:-.65,.28);
-    const behind=new THREE.Vector3(Math.sin(cameraYaw)*9.5,4.8,Math.cos(cameraYaw)*9.5);
+    const orbitRadius=9.5*Math.cos(cameraPitch);
+    const behind=new THREE.Vector3(Math.sin(cameraYaw)*orbitRadius,4.8+Math.sin(cameraPitch)*9.5,Math.cos(cameraYaw)*orbitRadius);
     const target=player.position.clone().add(behind);
     camera.position.lerp(target,.13);
     const visibleEnemies=enemies.filter(e=>e.health>0);
