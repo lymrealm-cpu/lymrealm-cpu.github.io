@@ -359,6 +359,18 @@ input{width:100%;padding:12px;border:1px solid #28584a;border-radius:9px;backgro
 /* Keep the bottom Text Chat Board visible without page scrolling */
 @media(max-width:650px){
   html,body{height:100%;overflow:hidden}
+  /* Allow the mobile login page to scroll so all auth actions remain reachable. */
+  body:has(#auth:not([style*="display: none"])){
+    height:auto!important;
+    min-height:100dvh;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+  }
+  body:has(#auth:not([style*="display: none"])) #auth{
+    margin:20px auto 40px;
+    width:calc(100% - 30px);
+    box-sizing:border-box;
+  }
   #app{
     height:calc(100dvh - 70px);
     max-height:calc(100dvh - 70px);
