@@ -476,6 +476,14 @@ input{width:100%;padding:12px;border:1px solid #28584a;border-radius:9px;backgro
 }
 </style>
 
+
+<style id="lym-seo-hide-after-login">
+  /* Keep the SEO introduction available on the public login page.
+     Hide it once authentication moves the user into the chat experience. */
+  body:has(#auth[style*="display: none"]) > section[aria-labelledby="lym-seo-heading"] {
+    display: none !important;
+  }
+</style>
 </head>
 <body>
 <header><div><div class="logo">♛ LYM REALM CHAT</div><div class="sub">ONE REALM • ONE COMMUNITY</div></div><button id="logoutBtn" onclick="logout()" style="display:none">Logout</button></header>
