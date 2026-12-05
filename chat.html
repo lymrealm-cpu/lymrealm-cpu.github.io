@@ -860,6 +860,15 @@ let lymVoiceJoinSyncQueue = Promise.resolve();
 async function lymConnectLiveVoiceToNewMembers(){
   if(!currentUser || currentSpeakerId !== currentUser.id || !voiceRoomStarted || !liveMicStream) return;
 
+  // Remove peers that have left; a returning listener must get a fresh WebRTC offer.
+  const onlineVoiceMemberIds = new Set(onlineUserIds);
+  for(const [peerId, oldPeer] of voicePeers.entries()){
+    if(peerId !== currentUser.id && !onlineVoiceMemberIds.has(peerId)){
+      try{ oldPeer.close(); }catch(error){}
+      voicePeers.delete(peerId);
+    }
+  }
+
   for(const peerId of onlineUserIds){
     if(!peerId || peerId === currentUser.id) continue;
 
