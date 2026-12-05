@@ -851,3 +851,52 @@ async function submitForgotScreen(){
 </script>
 </body>
 </html>
+
+
+<script>
+/* LYM REALM FIX: negotiate the live mic with members who join or reconnect while a speaker is already live. */
+let lymVoiceJoinSyncQueue = Promise.resolve();
+
+async function lymConnectLiveVoiceToNewMembers(){
+  if(!currentUser || currentSpeakerId !== currentUser.id || !voiceRoomStarted || !liveMicStream) return;
+
+  for(const peerId of onlineUserIds){
+    if(!peerId || peerId === currentUser.id) continue;
+
+    let pc = voicePeers.get(peerId);
+    if(pc && ["failed","closed","disconnected"].includes(pc.connectionState)){
+      try{ pc.close(); }catch(error){}
+      voicePeers.delete(peerId);
+      pc = null;
+    }
+    if(pc) continue;
+
+    try{
+      pc = getPeer(peerId);
+      liveMicStream.getTracks().forEach(track => pc.addTrack(track, liveMicStream));
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      await sendSignal(peerId, {
+        type: "offer",
+        description: pc.localDescription
+      });
+    }catch(error){
+      console.warn("Voice reconnect for newly joined member failed:", peerId, error);
+      if(pc){
+        try{ pc.close(); }catch(closeError){}
+        voicePeers.delete(peerId);
+      }
+    }
+  }
+}
+
+const lymOriginalLoadMembersForVoiceJoin = loadMembers;
+loadMembers = async function(...args){
+  const result = await lymOriginalLoadMembersForVoiceJoin.apply(this, args);
+  lymVoiceJoinSyncQueue = lymVoiceJoinSyncQueue
+    .then(() => lymConnectLiveVoiceToNewMembers())
+    .catch(error => console.warn("Voice join sync failed:", error));
+  await lymVoiceJoinSyncQueue;
+  return result;
+};
+</script>
