@@ -900,3 +900,39 @@ loadMembers = async function(...args){
   return result;
 };
 </script>
+
+
+<script>
+/* LYM REALM FIX: fully release voice state before logout so a later login
+   can create fresh WebRTC connections without requiring a page reload. */
+const lymOriginalLogoutWithVoiceCleanup = logout;
+logout = async function(...args) {
+  const wasCurrentSpeaker = !!currentUser && currentSpeakerId === currentUser.id;
+
+  try {
+    if (wasCurrentSpeaker) {
+      await releaseMic();
+    } else {
+      stopLiveVoice();
+    }
+  } catch (error) {
+    console.warn("Voice cleanup during logout failed:", error);
+    try { stopLiveVoice(); } catch (cleanupError) {}
+  }
+
+  try {
+    closeVoicePeers();
+  } catch (error) {
+    console.warn("Peer cleanup during logout failed:", error);
+  }
+
+  try {
+    if (voicePeers && typeof voicePeers.clear === "function") voicePeers.clear();
+  } catch (error) {}
+
+  voiceStarting = false;
+  voiceRoomStarted = false;
+
+  return lymOriginalLogoutWithVoiceCleanup.apply(this, args);
+};
+</script>
