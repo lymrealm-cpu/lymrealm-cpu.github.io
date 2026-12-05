@@ -856,8 +856,9 @@ async function submitForgotScreen(){
 <script>
 /* LYM REALM FIX: negotiate the live mic with members who join or reconnect while a speaker is already live. */
 let lymVoiceJoinSyncQueue = Promise.resolve();
+let lymVoiceKnownOnlineMembers = new Set(onlineUserIds);
 
-async function lymConnectLiveVoiceToNewMembers(){
+async function lymConnectLiveVoiceToNewMembers(newlyOnlineIds = new Set()){
   if(!currentUser || currentSpeakerId !== currentUser.id || !voiceRoomStarted || !liveMicStream) return;
 
   // Remove peers that have left; a returning listener must get a fresh WebRTC offer.
@@ -873,6 +874,13 @@ async function lymConnectLiveVoiceToNewMembers(){
     if(!peerId || peerId === currentUser.id) continue;
 
     let pc = voicePeers.get(peerId);
+    // A user may return with the same account ID while an old peer is still cached.
+    // Replace only that returning user's peer; do not interrupt other listeners.
+    if(pc && newlyOnlineIds.has(peerId)){
+      try{ pc.close(); }catch(error){}
+      voicePeers.delete(peerId);
+      pc = null;
+    }
     if(pc && ["failed","closed","disconnected"].includes(pc.connectionState)){
       try{ pc.close(); }catch(error){}
       voicePeers.delete(peerId);
@@ -902,8 +910,14 @@ async function lymConnectLiveVoiceToNewMembers(){
 const lymOriginalLoadMembersForVoiceJoin = loadMembers;
 loadMembers = async function(...args){
   const result = await lymOriginalLoadMembersForVoiceJoin.apply(this, args);
+  const currentOnlineMembers = new Set(onlineUserIds);
+  const newlyOnlineIds = new Set(
+    [...currentOnlineMembers].filter(id => !lymVoiceKnownOnlineMembers.has(id))
+  );
+  lymVoiceKnownOnlineMembers = currentOnlineMembers;
+
   lymVoiceJoinSyncQueue = lymVoiceJoinSyncQueue
-    .then(() => lymConnectLiveVoiceToNewMembers())
+    .then(() => lymConnectLiveVoiceToNewMembers(newlyOnlineIds))
     .catch(error => console.warn("Voice join sync failed:", error));
   await lymVoiceJoinSyncQueue;
   return result;
