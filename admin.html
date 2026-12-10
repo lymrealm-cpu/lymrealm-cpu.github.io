@@ -75,10 +75,10 @@ audio{width:100%;max-width:420px;margin-top:8px}
 <button onclick="saveRoomTheme()">Save Theme</button>
 <div id="roomThemeStatus" class="small">Choose a theme and save.</div>
 <hr style="border-color:#35405a">
-<h3>😀 Emoji Pack ZIP</h3>
-<input id="emojiPackFile" type="file" accept=".zip,application/zip,application/x-zip-compressed">
-<button onclick="uploadEmojiPack()">Upload Complete Emoji ZIP</button>
-<div id="emojiPackStatus" class="small">ZIP is stored securely. Its contents must be checked and connected to the picker before members can use the images.</div>
+<h3>😀 Chat Room Smileys</h3>
+<input id="emojiPackFile" type="file" accept=".png,image/png">
+<button onclick="uploadEmojiPack()">Install Smileys Image Sheet</button>
+<div id="emojiPackStatus" class="small">Upload the converted LYM smileys PNG image sheet here. The picker will use it after saving.</div>
 </div>
 <div class="card">
 <h2>👥 Member Management</h2>
@@ -545,7 +545,7 @@ async function loadAppearanceSettings(){
  roomThemePreset.value=t.preset||"dark";
  Object.keys(colors).forEach(k=>{const el=document.getElementById("theme"+k[0].toUpperCase()+k.slice(1));if(el&&/^#[0-9a-fA-F]{6}$/.test(colors[k]))el.value=colors[k];});
  roomBannerStatus.textContent=data.banner_path?"Current banner: "+data.banner_path:"No banner is set.";
- emojiPackStatus.textContent=data.emoji_pack_path?"Saved emoji ZIP: "+data.emoji_pack_path+" (picker connection pending pack review).":"No emoji ZIP uploaded yet.";
+ emojiPackStatus.textContent=data.emoji_pack_path?"Current smiley sheet: "+data.emoji_pack_path:"No smiley sheet installed yet.";
 }
 async function uploadRoomBanner(){
  const file=roomBannerFile.files[0],status=roomBannerStatus;
@@ -577,18 +577,18 @@ async function saveRoomTheme(){
 }
 async function uploadEmojiPack(){
  const file=emojiPackFile.files[0],status=emojiPackStatus;
- if(!file){status.textContent="Choose your complete emoji ZIP first.";return;}
- if(file.size>15*1024*1024){status.textContent="Maximum ZIP size is 15 MB.";return;}
- if(!/\.zip$/i.test(file.name)){status.textContent="Choose a .zip archive.";return;}
- status.textContent="Uploading ZIP...";
+ if(!file){status.textContent="Choose lym-smileys-sprite.png first.";return;}
+ if(file.type!=="image/png"||!/\.png$/i.test(file.name)){status.textContent="Choose the converted PNG image sheet.";return;}
+ if(file.size>15*1024*1024){status.textContent="Maximum image size is 15 MB.";return;}
+ status.textContent="Uploading smiley sheet...";
  const old=await db.from("chat_room_settings").select("emoji_pack_path").eq("id",1).maybeSingle();
  const path="emoji-packs/"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
- const up=await db.storage.from("chat-assets").upload(path,file,{contentType:"application/zip",upsert:false});
+ const up=await db.storage.from("chat-assets").upload(path,file,{contentType:"image/png",upsert:false});
  if(up.error){status.textContent="Upload failed: "+up.error.message;return;}
  const saved=await db.from("chat_room_settings").upsert({id:1,emoji_pack_path:path,updated_by:currentAdminId},{onConflict:"id"});
  if(saved.error){await db.storage.from("chat-assets").remove([path]);status.textContent="Save failed: "+saved.error.message;return;}
- if(old.data?.emoji_pack_path)await db.storage.from("chat-assets").remove([old.data.emoji_pack_path]);
- status.textContent="Emoji ZIP stored. We must inspect its file names and connect the pack to the picker before it becomes usable.";emojiPackFile.value="";
+ if(old.data?.emoji_pack_path&&/\.png$/i.test(old.data.emoji_pack_path))await db.storage.from("chat-assets").remove([old.data.emoji_pack_path]);
+ status.textContent="Smileys installed. Refresh Chat Room to use the 167 custom smileys.";emojiPackFile.value="";
 }
 
 startAdmin();
