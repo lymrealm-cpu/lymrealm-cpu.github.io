@@ -11,6 +11,15 @@
 body{margin:0;background:#0b1020;color:white;font-family:Arial,sans-serif;padding:18px}
 h1,.section-title{color:#e8bd59}
 .card{background:#171f35;padding:16px;border-radius:14px;margin:12px 0}
+.admin-section{padding:0;overflow:hidden}
+.admin-section>summary{list-style:none;cursor:pointer;padding:17px 16px;font-size:19px;font-weight:bold;color:#e8bd59;display:flex;align-items:center;justify-content:space-between;gap:12px;user-select:none}
+.admin-section>summary::-webkit-details-marker{display:none}
+.admin-section>summary::after{content:'＋';font-size:22px;color:#d6a83f}
+.admin-section[open]>summary::after{content:'−'}
+.admin-section .section-content{padding:0 16px 16px}
+.nested-section{margin-top:14px;border:1px solid #35405a;border-radius:10px;background:#111a2d}
+.nested-section>summary{padding:13px;font-size:16px;color:#e8bd59}
+.nested-section .section-content{padding:0 12px 12px}
 input,select,button{padding:12px;border:0;border-radius:8px;margin:5px;max-width:100%}
 button{background:#d6a83f;color:#111;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.5}
@@ -32,25 +41,24 @@ audio{width:100%;max-width:420px;margin-top:8px}
 
 <div id="app">
 
-<div class="card">
-<h2>📊 Dashboard</h2>
+<details class="card admin-section"><summary>📊 Dashboard</summary><div class="section-content">
 <p>Total Members: <b id="total">0</b></p>
 <p>Moderators: <b id="mods">0</b></p>
 <p>VIP Members: <b id="vips">0</b></p>
 <p>Blocked Members: <b id="blockedCount">0</b></p>
 <p>Banned Members: <b id="bannedCount">0</b></p>
-</div>
+</div></details>
 
-<div class="card" id="securityMonitorCard">
-<h2 class="section-title">🛡️ Security Monitor</h2>
+<details class="card admin-section" id="securityMonitorCard"><summary>🛡️ Security Monitor</summary><div class="section-content">
+
 <p class="small">Authenticated member activity pings received in the last 24 hours. This is monitoring data, not a complete count of API requests or proof of a DDoS attack.</p>
 <button onclick="loadSecurityMonitor()">🔄 Refresh Monitor</button>
 <div id="securityMonitorStatus" class="small">Loading security activity...</div>
 <div id="securityMonitorEvents"></div>
-</div>
+</div></details>
 
-<div class="card" id="appearanceManagerCard">
-<h2 class="section-title">🎨 Chat Room Appearance</h2>
+<details class="card admin-section" id="appearanceManagerCard"><summary>🎨 Chat Room Appearance</summary><div class="section-content">
+
 <p class="small">Only Super Admin can change these shared Chat Room settings.</p>
 <h3>📢 Room Banners (12 Separate Slots)</h3>
 <p class="small">Upload, replace or remove each banner independently. Empty slots stay empty; other banners will not move.</p>
@@ -141,7 +149,7 @@ audio{width:100%;max-width:420px;margin-top:8px}
 </div>
 </div>
 <hr style="border-color:#35405a">
-<h3>🌈 Theme Manager</h3>
+<details class="nested-section admin-section"><summary>🌈 Theme Manager</summary><div class="section-content">
 <label for="roomThemePreset">Theme preset</label>
 <select id="roomThemePreset" onchange="applyThemePresetToInputs()">
 <option value="dark">Dark Green</option><option value="light">Light</option><option value="blue">Blue</option><option value="green">Green</option><option value="custom">Custom</option>
@@ -157,28 +165,25 @@ audio{width:100%;max-width:420px;margin-top:8px}
 </div>
 <button onclick="saveRoomTheme()">Save Theme</button>
 <div id="roomThemeStatus" class="small">Choose a theme and save.</div>
-</div>
-<div class="card">
-<h2>👥 Member Management</h2>
+</div></details>
+</div></details>
+<details class="card admin-section"><summary>👥 Member Management</summary><div class="section-content">
 <div id="members">Loading members...</div>
-</div>
+</div></details>
 
-<div class="card">
-<h2 class="section-title">💬 Text Chat Records</h2>
+<details class="card admin-section"><summary>💬 Text Chat Records</summary><div class="section-content">
 <button onclick="loadChatRecords()">🔄 Refresh Records</button>
 <div id="textRecords">Loading text records...</div>
-</div>
+</div></details>
 
-<div class="card">
-<h2 class="section-title">🎤 Voice Chat Records</h2>
+<details class="card admin-section"><summary>🎤 Voice Chat Records</summary><div class="section-content">
 <button onclick="loadChatRecords()">🔄 Refresh Voice Records</button>
 <div id="voiceRecords">Loading voice records...</div>
-</div>
+</div></details>
 
-<div class="card">
-<h2>🔔 Notifications</h2>
+<details class="card admin-section"><summary>🔔 Notifications</summary><div class="section-content">
 <div id="notifications">Loading notifications...</div>
-</div>
+</div></details>
 
 </div>
 
