@@ -52,11 +52,94 @@ audio{width:100%;max-width:420px;margin-top:8px}
 <div class="card" id="appearanceManagerCard">
 <h2 class="section-title">🎨 Chat Room Appearance</h2>
 <p class="small">Only Super Admin can change these shared Chat Room settings.</p>
-<h3>📢 Room Banner</h3>
-<input id="roomBannerFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
-<button onclick="uploadRoomBanner()">Upload / Replace Banner</button>
-<button class="danger" onclick="removeRoomBanner()">Remove Banner</button>
-<div id="roomBannerStatus" class="small">No change made.</div>
+<h3>📢 Room Banners (12 Separate Slots)</h3>
+<p class="small">Upload, replace or remove each banner independently. Empty slots stay empty; other banners will not move.</p>
+<div id="roomBannerSlots" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+<div style="border:1px solid #35405a;border-radius:10px;padding:10px;min-width:0">
+<strong>Banner 1</strong>
+<input id="roomBannerFile1" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+<button onclick="uploadRoomBanner(1)">Save Banner 1</button>
+<button class="danger" onclick="removeRoomBanner(1)">Remove 1</button>
+<div id="roomBannerStatus1" class="small">Empty slot</div>
+</div>
+<div style="border:1px solid #35405a;border-radius:10px;padding:10px;min-width:0">
+<strong>Banner 2</strong>
+<input id="roomBannerFile2" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+<button onclick="uploadRoomBanner(2)">Save Banner 2</button>
+<button class="danger" onclick="removeRoomBanner(2)">Remove 2</button>
+<div id="roomBannerStatus2" class="small">Empty slot</div>
+</div>
+<div style="border:1px solid #35405a;border-radius:10px;padding:10px;min-width:0">
+<strong>Banner 3</strong>
+<input id="roomBannerFile3" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+<button onclick="uploadRoomBanner(3)">Save Banner 3</button>
+<button class="danger" onclick="removeRoomBanner(3)">Remove 3</button>
+<div id="roomBannerStatus3" class="small">Empty slot</div>
+</div>
+<div style="border:1px solid #35405a;border-radius:10px;padding:10px;min-width:0">
+<strong>Banner 4</strong>
+<input id="roomBannerFile4" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+<button onclick="uploadRoomBanner(4)">Save Banner 4</button>
+<button class="danger" onclick="removeRoomBanner(4)">Remove 4</button>
+<div id="roomBannerStatus4" class="small">Empty slot</div>
+</div>
+<div style="border:1px solid #35405a;border-radius:10px;padding:10px;min-width:0">
+<strong>Banner 5</strong>
+<input id="roomBannerFile5" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+<button onclick="uploadRoomBanner(5)">Save Banner 5</button>
+<button class="danger" onclick="removeRoomBanner(5)">Remove 5</button>
+<div id="roomBannerStatus5" class="small">Empty slot</div>
+</div>
+<div style="border:1px solid #35405a;border-radius:10px;padding:10px;min-width:0">
+<strong>Banner 6</strong>
+<input id="roomBannerFile6" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+<button onclick="uploadRoomBanner(6)">Save Banner 6</button>
+<button class="danger" onclick="removeRoomBanner(6)">Remove 6</button>
+<div id="roomBannerStatus6" class="small">Empty slot</div>
+</div>
+<div style="border:1px solid #35405a;border-radius:10px;padding:10px;min-width:0">
+<strong>Banner 7</strong>
+<input id="roomBannerFile7" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+<button onclick="uploadRoomBanner(7)">Save Banner 7</button>
+<button class="danger" onclick="removeRoomBanner(7)">Remove 7</button>
+<div id="roomBannerStatus7" class="small">Empty slot</div>
+</div>
+<div style="border:1px solid #35405a;border-radius:10px;padding:10px;min-width:0">
+<strong>Banner 8</strong>
+<input id="roomBannerFile8" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+<button onclick="uploadRoomBanner(8)">Save Banner 8</button>
+<button class="danger" onclick="removeRoomBanner(8)">Remove 8</button>
+<div id="roomBannerStatus8" class="small">Empty slot</div>
+</div>
+<div style="border:1px solid #35405a;border-radius:10px;padding:10px;min-width:0">
+<strong>Banner 9</strong>
+<input id="roomBannerFile9" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+<button onclick="uploadRoomBanner(9)">Save Banner 9</button>
+<button class="danger" onclick="removeRoomBanner(9)">Remove 9</button>
+<div id="roomBannerStatus9" class="small">Empty slot</div>
+</div>
+<div style="border:1px solid #35405a;border-radius:10px;padding:10px;min-width:0">
+<strong>Banner 10</strong>
+<input id="roomBannerFile10" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+<button onclick="uploadRoomBanner(10)">Save Banner 10</button>
+<button class="danger" onclick="removeRoomBanner(10)">Remove 10</button>
+<div id="roomBannerStatus10" class="small">Empty slot</div>
+</div>
+<div style="border:1px solid #35405a;border-radius:10px;padding:10px;min-width:0">
+<strong>Banner 11</strong>
+<input id="roomBannerFile11" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+<button onclick="uploadRoomBanner(11)">Save Banner 11</button>
+<button class="danger" onclick="removeRoomBanner(11)">Remove 11</button>
+<div id="roomBannerStatus11" class="small">Empty slot</div>
+</div>
+<div style="border:1px solid #35405a;border-radius:10px;padding:10px;min-width:0">
+<strong>Banner 12</strong>
+<input id="roomBannerFile12" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+<button onclick="uploadRoomBanner(12)">Save Banner 12</button>
+<button class="danger" onclick="removeRoomBanner(12)">Remove 12</button>
+<div id="roomBannerStatus12" class="small">Empty slot</div>
+</div>
+</div>
 <hr style="border-color:#35405a">
 <h3>🌈 Theme Manager</h3>
 <label for="roomThemePreset">Theme preset</label>
@@ -538,36 +621,59 @@ const ROOM_THEME_PRESETS={dark:{bg:"#061713",panel:"#09221c",accent:"#00a96b",te
 function roomThemeValues(){return {bg:themeBg.value,panel:themePanel.value,accent:themeAccent.value,text:themeText.value,bubble:themeBubble.value,mine:themeMine.value};}
 function applyThemePresetToInputs(){const v=ROOM_THEME_PRESETS[roomThemePreset.value];if(v)Object.keys(v).forEach(k=>document.getElementById("theme"+k[0].toUpperCase()+k.slice(1)).value=v[k]);}
 async function loadAppearanceSettings(){
- const {data,error}=await db.from("chat_room_settings").select("banner_path,emoji_pack_path,theme").eq("id",1).maybeSingle();
+ const {data,error}=await db.from("chat_room_settings").select("banner_path,banner_paths,emoji_pack_path,theme").eq("id",1).maybeSingle();
  if(error){roomThemeStatus.textContent="Settings load error: "+error.message;return;}
  if(!data)return;
  const t=data.theme||{},colors=t.colors||ROOM_THEME_PRESETS[t.preset]||ROOM_THEME_PRESETS.dark;
  roomThemePreset.value=t.preset||"dark";
  Object.keys(colors).forEach(k=>{const el=document.getElementById("theme"+k[0].toUpperCase()+k.slice(1));if(el&&/^#[0-9a-fA-F]{6}$/.test(colors[k]))el.value=colors[k];});
- roomBannerStatus.textContent=data.banner_path?"Current banner: "+data.banner_path:"No banner is set.";
+ let paths=Array.isArray(data.banner_paths)?data.banner_paths.slice(0,12):[];
+ if(!paths.some(Boolean)&&data.banner_path)paths[0]=data.banner_path;
+ for(let slot=1;slot<=12;slot++){
+  const status=document.getElementById("roomBannerStatus"+slot);
+  if(status)status.textContent=paths[slot-1]?"Current banner: "+paths[slot-1]:"Empty slot";
+ }
  emojiPackStatus.textContent=data.emoji_pack_path?"Current smiley sheet: "+data.emoji_pack_path:"No smiley sheet installed yet.";
 }
-async function uploadRoomBanner(){
- const file=roomBannerFile.files[0],status=roomBannerStatus;
- if(!file){status.textContent="Choose a banner image first.";return;}
+async function saveBannerSlots(paths){
+ const first=paths.find(Boolean)||null;
+ const {error}=await db.from("chat_room_settings").upsert({id:1,banner_paths:paths,banner_path:first,updated_by:currentAdminId},{onConflict:"id"});
+ return error;
+}
+async function uploadRoomBanner(slot){
+ const file=document.getElementById("roomBannerFile"+slot)?.files?.[0];
+ const status=document.getElementById("roomBannerStatus"+slot);
+ if(!file){status.textContent="Choose an image for this slot first.";return;}
  if(!["image/png","image/jpeg","image/webp","image/gif"].includes(file.type)){status.textContent="Use PNG, JPG, WEBP or GIF.";return;}
  if(file.size>15*1024*1024){status.textContent="Maximum image size is 15 MB.";return;}
- status.textContent="Uploading...";
- const old=await db.from("chat_room_settings").select("banner_path").eq("id",1).maybeSingle();
- const path="banners/"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+ status.textContent="Uploading banner "+slot+"...";
+ const old=await db.from("chat_room_settings").select("banner_path,banner_paths").eq("id",1).maybeSingle();
+ let paths=Array.isArray(old.data?.banner_paths)?old.data.banner_paths.slice(0,12):[];
+ while(paths.length<12)paths.push(null);
+ if(!paths.some(Boolean)&&old.data?.banner_path)paths[0]=old.data.banner_path;
+ const previous=paths[slot-1]||null;
+ const path="banners/"+Date.now()+"-slot"+slot+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
  const up=await db.storage.from("chat-assets").upload(path,file,{contentType:file.type,upsert:false});
  if(up.error){status.textContent="Upload failed: "+up.error.message;return;}
- const saved=await db.from("chat_room_settings").upsert({id:1,banner_path:path,updated_by:currentAdminId},{onConflict:"id"});
- if(saved.error){await db.storage.from("chat-assets").remove([path]);status.textContent="Save failed: "+saved.error.message;return;}
- if(old.data?.banner_path)await db.storage.from("chat-assets").remove([old.data.banner_path]);
- status.textContent="Banner saved. It will show in Chat Room after refresh.";roomBannerFile.value="";
+ paths[slot-1]=path;
+ const saveError=await saveBannerSlots(paths);
+ if(saveError){await db.storage.from("chat-assets").remove([path]);status.textContent="Save failed: "+saveError.message;return;}
+ if(previous&&previous!==path)await db.storage.from("chat-assets").remove([previous]);
+ status.textContent="Banner "+slot+" saved. Other slots were not changed.";
+ document.getElementById("roomBannerFile"+slot).value="";
 }
-async function removeRoomBanner(){
- const old=await db.from("chat_room_settings").select("banner_path").eq("id",1).maybeSingle();
- const {error}=await db.from("chat_room_settings").upsert({id:1,banner_path:null,updated_by:currentAdminId},{onConflict:"id"});
- if(error){roomBannerStatus.textContent="Remove failed: "+error.message;return;}
- if(old.data?.banner_path)await db.storage.from("chat-assets").remove([old.data.banner_path]);
- roomBannerStatus.textContent="Banner removed.";
+async function removeRoomBanner(slot){
+ const status=document.getElementById("roomBannerStatus"+slot);
+ const old=await db.from("chat_room_settings").select("banner_path,banner_paths").eq("id",1).maybeSingle();
+ let paths=Array.isArray(old.data?.banner_paths)?old.data.banner_paths.slice(0,12):[];
+ while(paths.length<12)paths.push(null);
+ if(!paths.some(Boolean)&&old.data?.banner_path)paths[0]=old.data.banner_path;
+ const previous=paths[slot-1]||null;
+ paths[slot-1]=null;
+ const saveError=await saveBannerSlots(paths);
+ if(saveError){status.textContent="Remove failed: "+saveError.message;return;}
+ if(previous)await db.storage.from("chat-assets").remove([previous]);
+ status.textContent="Banner "+slot+" removed. Other slots stayed in place.";
 }
 async function saveRoomTheme(){
  roomThemeStatus.textContent="Saving...";
