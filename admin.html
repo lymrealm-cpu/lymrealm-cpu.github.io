@@ -157,11 +157,6 @@ audio{width:100%;max-width:420px;margin-top:8px}
 </div>
 <button onclick="saveRoomTheme()">Save Theme</button>
 <div id="roomThemeStatus" class="small">Choose a theme and save.</div>
-<hr style="border-color:#35405a">
-<h3>😀 Chat Room Smileys</h3>
-<input id="emojiPackFile" type="file" accept=".png,image/png">
-<button onclick="uploadEmojiPack()">Install Smileys Image Sheet</button>
-<div id="emojiPackStatus" class="small">Upload the converted LYM smileys PNG image sheet here. The picker will use it after saving.</div>
 </div>
 <div class="card">
 <h2>👥 Member Management</h2>
@@ -621,7 +616,7 @@ const ROOM_THEME_PRESETS={dark:{bg:"#061713",panel:"#09221c",accent:"#00a96b",te
 function roomThemeValues(){return {bg:themeBg.value,panel:themePanel.value,accent:themeAccent.value,text:themeText.value,bubble:themeBubble.value,mine:themeMine.value};}
 function applyThemePresetToInputs(){const v=ROOM_THEME_PRESETS[roomThemePreset.value];if(v)Object.keys(v).forEach(k=>document.getElementById("theme"+k[0].toUpperCase()+k.slice(1)).value=v[k]);}
 async function loadAppearanceSettings(){
- const {data,error}=await db.from("chat_room_settings").select("banner_path,banner_paths,emoji_pack_path,theme").eq("id",1).maybeSingle();
+ const {data,error}=await db.from("chat_room_settings").select("banner_path,banner_paths,theme").eq("id",1).maybeSingle();
  if(error){roomThemeStatus.textContent="Settings load error: "+error.message;return;}
  if(!data)return;
  const t=data.theme||{},colors=t.colors||ROOM_THEME_PRESETS[t.preset]||ROOM_THEME_PRESETS.dark;
@@ -633,7 +628,6 @@ async function loadAppearanceSettings(){
   const status=document.getElementById("roomBannerStatus"+slot);
   if(status)status.textContent=paths[slot-1]?"Current banner: "+paths[slot-1]:"Empty slot";
  }
- emojiPackStatus.textContent=data.emoji_pack_path?"Current smiley sheet: "+data.emoji_pack_path:"No smiley sheet installed yet.";
 }
 async function saveBannerSlots(paths){
  const first=paths.find(Boolean)||null;
@@ -680,21 +674,6 @@ async function saveRoomTheme(){
  const theme={preset:roomThemePreset.value,colors:roomThemeValues()};
  const {error}=await db.from("chat_room_settings").upsert({id:1,theme,updated_by:currentAdminId},{onConflict:"id"});
  roomThemeStatus.textContent=error?"Save failed: "+error.message:"Theme saved. Chat Room applies it after refresh.";
-}
-async function uploadEmojiPack(){
- const file=emojiPackFile.files[0],status=emojiPackStatus;
- if(!file){status.textContent="Choose lym-smileys-sprite.png first.";return;}
- if(file.type!=="image/png"||!/\.png$/i.test(file.name)){status.textContent="Choose the converted PNG image sheet.";return;}
- if(file.size>15*1024*1024){status.textContent="Maximum image size is 15 MB.";return;}
- status.textContent="Uploading smiley sheet...";
- const old=await db.from("chat_room_settings").select("emoji_pack_path").eq("id",1).maybeSingle();
- const path="emoji-packs/"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
- const up=await db.storage.from("chat-assets").upload(path,file,{contentType:"image/png",upsert:false});
- if(up.error){status.textContent="Upload failed: "+up.error.message;return;}
- const saved=await db.from("chat_room_settings").upsert({id:1,emoji_pack_path:path,updated_by:currentAdminId},{onConflict:"id"});
- if(saved.error){await db.storage.from("chat-assets").remove([path]);status.textContent="Save failed: "+saved.error.message;return;}
- if(old.data?.emoji_pack_path&&/\.png$/i.test(old.data.emoji_pack_path))await db.storage.from("chat-assets").remove([old.data.emoji_pack_path]);
- status.textContent="Smileys installed. Refresh Chat Room to use the 167 custom smileys.";emojiPackFile.value="";
 }
 
 startAdmin();
