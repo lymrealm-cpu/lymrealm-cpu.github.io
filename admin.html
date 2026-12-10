@@ -53,10 +53,8 @@ audio{width:100%;max-width:420px;margin-top:8px}
 <h2 class="section-title">🎨 Chat Room Appearance</h2>
 <p class="small">Only Super Admin can change these shared Chat Room settings.</p>
 <h3>📢 Room Banner</h3>
-<input id="roomBannerFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple>
-<p class="small">Select up to 12 banner images together. They will rotate automatically every 5 seconds in the Chat Room.</p>
-<button onclick="uploadRoomBanner()">Upload / Replace Up To 12 Banners</button>
-<button class="danger" onclick="removeRoomBanner()">Remove All Banners</button>
+<p class="small">Upload one image at a time. Save each banner in its own slot. Saved banners rotate automatically every 5 seconds in the Chat Room.</p>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;margin:8px 0;padding:8px;border:1px solid #35405a;border-radius:8px"><div><b>Banner 1</b><input id="roomBannerFile1" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><div id="roomBannerSlotStatus1" class="small">Empty</div></div><button onclick="uploadRoomBanner(0)">Save</button><button class="danger" onclick="removeRoomBanner(0)">Remove</button></div><div style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;margin:8px 0;padding:8px;border:1px solid #35405a;border-radius:8px"><div><b>Banner 2</b><input id="roomBannerFile2" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><div id="roomBannerSlotStatus2" class="small">Empty</div></div><button onclick="uploadRoomBanner(1)">Save</button><button class="danger" onclick="removeRoomBanner(1)">Remove</button></div><div style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;margin:8px 0;padding:8px;border:1px solid #35405a;border-radius:8px"><div><b>Banner 3</b><input id="roomBannerFile3" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><div id="roomBannerSlotStatus3" class="small">Empty</div></div><button onclick="uploadRoomBanner(2)">Save</button><button class="danger" onclick="removeRoomBanner(2)">Remove</button></div><div style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;margin:8px 0;padding:8px;border:1px solid #35405a;border-radius:8px"><div><b>Banner 4</b><input id="roomBannerFile4" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><div id="roomBannerSlotStatus4" class="small">Empty</div></div><button onclick="uploadRoomBanner(3)">Save</button><button class="danger" onclick="removeRoomBanner(3)">Remove</button></div><div style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;margin:8px 0;padding:8px;border:1px solid #35405a;border-radius:8px"><div><b>Banner 5</b><input id="roomBannerFile5" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><div id="roomBannerSlotStatus5" class="small">Empty</div></div><button onclick="uploadRoomBanner(4)">Save</button><button class="danger" onclick="removeRoomBanner(4)">Remove</button></div><div style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;margin:8px 0;padding:8px;border:1px solid #35405a;border-radius:8px"><div><b>Banner 6</b><input id="roomBannerFile6" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><div id="roomBannerSlotStatus6" class="small">Empty</div></div><button onclick="uploadRoomBanner(5)">Save</button><button class="danger" onclick="removeRoomBanner(5)">Remove</button></div><div style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;margin:8px 0;padding:8px;border:1px solid #35405a;border-radius:8px"><div><b>Banner 7</b><input id="roomBannerFile7" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><div id="roomBannerSlotStatus7" class="small">Empty</div></div><button onclick="uploadRoomBanner(6)">Save</button><button class="danger" onclick="removeRoomBanner(6)">Remove</button></div><div style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;margin:8px 0;padding:8px;border:1px solid #35405a;border-radius:8px"><div><b>Banner 8</b><input id="roomBannerFile8" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><div id="roomBannerSlotStatus8" class="small">Empty</div></div><button onclick="uploadRoomBanner(7)">Save</button><button class="danger" onclick="removeRoomBanner(7)">Remove</button></div><div style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;margin:8px 0;padding:8px;border:1px solid #35405a;border-radius:8px"><div><b>Banner 9</b><input id="roomBannerFile9" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><div id="roomBannerSlotStatus9" class="small">Empty</div></div><button onclick="uploadRoomBanner(8)">Save</button><button class="danger" onclick="removeRoomBanner(8)">Remove</button></div><div style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;margin:8px 0;padding:8px;border:1px solid #35405a;border-radius:8px"><div><b>Banner 10</b><input id="roomBannerFile10" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><div id="roomBannerSlotStatus10" class="small">Empty</div></div><button onclick="uploadRoomBanner(9)">Save</button><button class="danger" onclick="removeRoomBanner(9)">Remove</button></div><div style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;margin:8px 0;padding:8px;border:1px solid #35405a;border-radius:8px"><div><b>Banner 11</b><input id="roomBannerFile11" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><div id="roomBannerSlotStatus11" class="small">Empty</div></div><button onclick="uploadRoomBanner(10)">Save</button><button class="danger" onclick="removeRoomBanner(10)">Remove</button></div><div style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;margin:8px 0;padding:8px;border:1px solid #35405a;border-radius:8px"><div><b>Banner 12</b><input id="roomBannerFile12" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><div id="roomBannerSlotStatus12" class="small">Empty</div></div><button onclick="uploadRoomBanner(11)">Save</button><button class="danger" onclick="removeRoomBanner(11)">Remove</button></div>
 <div id="roomBannerStatus" class="small">No change made.</div>
 <hr style="border-color:#35405a">
 <h3>🌈 Theme Manager</h3>
@@ -546,38 +544,41 @@ async function loadAppearanceSettings(){
  roomThemePreset.value=t.preset||"dark";
  Object.keys(colors).forEach(k=>{const el=document.getElementById("theme"+k[0].toUpperCase()+k.slice(1));if(el&&/^#[0-9a-fA-F]{6}$/.test(colors[k]))el.value=colors[k];});
  const paths=Array.isArray(data.banner_paths)?data.banner_paths:(data.banner_path?[data.banner_path]:[]);
- roomBannerStatus.textContent=paths.length?paths.length+" of 12 banner(s) saved. Auto slider: 5 seconds.":"No banner is set.";
+ for(let n=1;n<=12;n++){const el=document.getElementById("roomBannerSlotStatus"+n);if(el)el.textContent=paths[n-1]?"Saved: "+paths[n-1].split("/").pop():"Empty";}
+ roomBannerStatus.textContent=paths.length?paths.length+" of 12 banner slot(s) saved. Auto slider: 5 seconds.":"No banner is set.";
  emojiPackStatus.textContent=data.emoji_pack_path?"Saved emoji ZIP: "+data.emoji_pack_path+" (picker connection pending pack review).":"No emoji ZIP uploaded yet.";
 }
-async function uploadRoomBanner(){
- const files=Array.from(document.getElementById("roomBannerFile").files||[]),status=document.getElementById("roomBannerStatus");
- if(!files.length){status.textContent="Choose 1 to 12 banner images.";return;}
- if(files.length>12){status.textContent="Maximum 12 banners allowed. Select 12 or fewer.";return;}
- const allowed=["image/png","image/jpeg","image/webp","image/gif"];
- for(const file of files){if(!allowed.includes(file.type)){status.textContent="Use PNG, JPG, WEBP or GIF only.";return;}if(file.size>15*1024*1024){status.textContent=file.name+" exceeds 15 MB.";return;}}
- status.textContent="Uploading "+files.length+" banner(s)...";
+async function uploadRoomBanner(slot){
+ const fileInput=document.getElementById("roomBannerFile"+(slot+1)),status=document.getElementById("roomBannerSlotStatus"+(slot+1)),file=fileInput?.files?.[0];
+ if(!file){status.textContent="Choose one image for this slot.";return;}
+ if(!["image/png","image/jpeg","image/webp","image/gif"].includes(file.type)){status.textContent="Use PNG, JPG, WEBP or GIF.";return;}
+ if(file.size>15*1024*1024){status.textContent="Maximum image size is 15 MB.";return;}
+ status.textContent="Uploading...";
  const old=await db.from("chat_room_settings").select("banner_path,banner_paths").eq("id",1).maybeSingle();
- const uploaded=[];
- for(let i=0;i<files.length;i++){
-  const file=files[i],path="banners/"+Date.now()+"-"+i+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-  const up=await db.storage.from("chat-assets").upload(path,file,{contentType:file.type,upsert:false});
-  if(up.error){if(uploaded.length)await db.storage.from("chat-assets").remove(uploaded);status.textContent="Upload failed: "+up.error.message;return;}
-  uploaded.push(path);
- }
- const saved=await db.from("chat_room_settings").upsert({id:1,banner_path:uploaded[0],banner_paths:uploaded,updated_by:currentAdminId},{onConflict:"id"});
- if(saved.error){await db.storage.from("chat-assets").remove(uploaded);status.textContent="Save failed: "+saved.error.message;return;}
- const oldPaths=Array.isArray(old.data?.banner_paths)?old.data.banner_paths:(old.data?.banner_path?[old.data.banner_path]:[]);
- const obsolete=oldPaths.filter(path=>!uploaded.includes(path));
- if(obsolete.length)await db.storage.from("chat-assets").remove(obsolete);
- status.textContent=uploaded.length+" banner(s) saved. Chat Room slider changes every 5 seconds.";document.getElementById("roomBannerFile").value="";
+ const paths=Array.isArray(old.data?.banner_paths)?[...old.data.banner_paths]:(old.data?.banner_path?[old.data.banner_path]:[]);
+ const path="banners/"+Date.now()+"-"+slot+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+ const up=await db.storage.from("chat-assets").upload(path,file,{contentType:file.type,upsert:false});
+ if(up.error){status.textContent="Upload failed: "+up.error.message;return;}
+ const previous=paths[slot];
+ paths[slot]=path;
+ const compact=paths.filter(Boolean).slice(0,12);
+ const saved=await db.from("chat_room_settings").upsert({id:1,banner_path:compact[0]||null,banner_paths:compact,updated_by:currentAdminId},{onConflict:"id"});
+ if(saved.error){await db.storage.from("chat-assets").remove([path]);status.textContent="Save failed: "+saved.error.message;return;}
+ if(previous&&previous!==path)await db.storage.from("chat-assets").remove([previous]);
+ status.textContent="Saved successfully.";
+ fileInput.value="";
+ roomBannerStatus.textContent=compact.length+" of 12 banner slot(s) saved. Auto slider: 5 seconds.";
 }
-async function removeRoomBanner(){
+async function removeRoomBanner(slot){
+ const status=document.getElementById("roomBannerSlotStatus"+(slot+1));
  const old=await db.from("chat_room_settings").select("banner_path,banner_paths").eq("id",1).maybeSingle();
- const {error}=await db.from("chat_room_settings").upsert({id:1,banner_path:null,banner_paths:[],updated_by:currentAdminId},{onConflict:"id"});
- if(error){roomBannerStatus.textContent="Remove failed: "+error.message;return;}
- const paths=Array.isArray(old.data?.banner_paths)?old.data.banner_paths:(old.data?.banner_path?[old.data.banner_path]:[]);
- if(paths.length)await db.storage.from("chat-assets").remove(paths);
- roomBannerStatus.textContent="All banners removed.";
+ const paths=Array.isArray(old.data?.banner_paths)?[...old.data.banner_paths]:(old.data?.banner_path?[old.data.banner_path]:[]);
+ const removed=paths.splice(slot,1)[0];
+ const {error}=await db.from("chat_room_settings").upsert({id:1,banner_path:paths[0]||null,banner_paths:paths,updated_by:currentAdminId},{onConflict:"id"});
+ if(error){status.textContent="Remove failed: "+error.message;return;}
+ if(removed)await db.storage.from("chat-assets").remove([removed]);
+ status.textContent="Removed. Later banners move up one slot.";
+ roomBannerStatus.textContent=paths.length+" of 12 banner slot(s) saved.";
 }
 async function saveRoomTheme(){
  roomThemeStatus.textContent="Saving...";
