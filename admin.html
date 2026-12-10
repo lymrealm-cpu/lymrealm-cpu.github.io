@@ -239,6 +239,9 @@ async function loadMembers(){
  if(banResult.error){box.innerText="Ban list error: "+banResult.error.message;return;}
 
  const profiles=profileResult.data||[];
+ const usernameStyleResult=await db.from("member_name_styles").select("user_id,style");
+ const usernameStyleMap={};
+ (usernameStyleResult.data||[]).forEach(row=>usernameStyleMap[row.user_id]=row.style);
  const roleMap={};
  const blockMap={};
  const banMap={};
@@ -331,9 +334,8 @@ async function loadMembers(){
   const styleStatus=document.createElement("span");
   styleStatus.className="small";
   styleStatus.textContent="Loading style...";
-  const styleLoad=await db.from("member_name_styles").select("style").eq("user_id",p.id).maybeSingle();
-  styleSelect.value=styleLoad.data?.style||"gold";
-  styleStatus.textContent=styleLoad.error?"Style load failed":(styleLoad.data?"Current style: "+styleSelect.options[styleSelect.selectedIndex].text:"Default style: Gold Shine");
+  styleSelect.value=usernameStyleMap[p.id]||"gold";
+  styleStatus.textContent=usernameStyleMap[p.id]?"Current style: "+styleSelect.options[styleSelect.selectedIndex].text:"Default style: Gold Shine";
   const styleSave=document.createElement("button");
   styleSave.textContent="Save Username Style";
   styleSave.onclick=async()=>{
