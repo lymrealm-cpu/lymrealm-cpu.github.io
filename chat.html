@@ -33,12 +33,12 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#061713;color:white;font-family:Arial,sans-serif}button,input{font:inherit}
-header{min-height:112px;height:112px;width:100%;position:relative;overflow:hidden;background:#006b43;display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:8px 12px;border-bottom:2px solid #00d98b}.lym-chat-header::before,.lym-chat-header::after{content:none!important;display:none!important}.lym-chat-header .lym-room-banner{position:absolute;inset:0;width:100%;height:100%;display:block;max-width:none;min-width:0;z-index:0}.lym-chat-header .lym-room-banner img{display:block;width:100%;height:100%;max-height:none;object-fit:cover;object-position:center center;border-radius:0}.lym-chat-header #logoutBtn{position:relative;z-index:2;flex:0 0 auto;box-shadow:0 1px 8px #001b12aa}@media(max-width:600px){header.lym-chat-header{height:108px;min-height:108px;padding:6px 8px;gap:8px}.lym-chat-header .lym-room-banner img{object-position:center center}.lym-chat-header #logoutBtn{padding:9px 10px;font-size:13px}}
+header{height:80px;background:#006b43;display:flex;align-items:center;justify-content:space-between;padding:12px 22px;border-bottom:2px solid #00d98b}
 .logo{font-size:25px;font-weight:bold}.sub{font-size:12px;color:#c8ffe6;margin-top:5px}
 button{cursor:pointer;border:0;border-radius:9px;padding:11px 15px;background:#00a96b;color:white;font-weight:bold}button:hover{background:#00c982}button:disabled{opacity:.5;cursor:not-allowed}
 input{width:100%;padding:12px;border:1px solid #28584a;border-radius:9px;background:#10251f;color:white;margin:6px 0;outline:none}
 #auth{max-width:420px;margin:60px auto;padding:25px;background:#102b25;border-radius:18px}#auth button{width:100%;margin-top:8px}#status{color:#aaffd2;font-size:13px}
-#app{display:none;height:calc(100vh - 112px);grid-template-columns:290px 1fr}.sidebar{background:#09221c;padding:14px;border-right:1px solid #087b55;overflow:auto}
+#app{display:none;height:calc(100vh - 80px);grid-template-columns:290px 1fr}.sidebar{background:#09221c;padding:14px;border-right:1px solid #087b55;overflow:auto}
 .profile{padding:12px;background:#102e25;border-radius:12px;margin-bottom:12px}.avatar{width:48px;height:48px;border-radius:50%;background:#087c53;display:grid;place-items:center;font-size:23px;border:2px solid #00e995;flex-shrink:0}
 .myrow{display:flex;align-items:center;gap:12px}.green{color:#00ed87}.muted{color:#9bb6ad;font-size:12px}.editbox{margin-top:12px;padding-top:10px;border-top:1px solid #31564a}.editbox button{width:100%}
 .section-title{font-size:14px;color:#00ed87;margin:17px 4px 8px}#onlineCount{color:#00ed87;font-size:11px;margin-left:5px}
@@ -73,7 +73,7 @@ input{width:100%;padding:12px;border:1px solid #28584a;border-radius:9px;backgro
 .voice-room{background:#0b2b22;border-bottom:1px solid #087b55;padding:10px 14px}.voice-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.voice-title{font-weight:bold;color:#f5d477}.voice-state{font-size:12px;color:#aaffd2;flex:1;min-width:130px}
 .voice-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.voice-actions button{padding:8px 10px;font-size:12px}.voice-actions .danger{background:#a52e38}.voice-actions .gold{background:#a78328;color:#fff}
 #micRequests{font-size:12px;color:#d8eee5;margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}.request-item{background:#173d30;border:1px solid #287b59;border-radius:8px;padding:6px 8px;display:flex;gap:7px;align-items:center}.request-item button{padding:5px 8px;font-size:11px}
-@media(max-width:650px){header{height:70px;padding:10px}.logo{font-size:18px}#app{height:calc(100vh - 112px);grid-template-columns:112px 1fr}.sidebar{padding:6px}.profile{padding:7px}.myrow{display:block;text-align:center}.profile .avatar{margin:auto;width:38px;height:38px;font-size:18px}.profile .muted{font-size:9px;margin-top:5px}#myname{font-size:11px;overflow-wrap:anywhere}.editbox{padding-top:6px}.editbox input{padding:7px;font-size:10px}.editbox button{padding:7px 2px;font-size:10px}.section-title{font-size:11px;margin:12px 2px 6px}#onlineCount{font-size:9px;margin-left:2px}.member{display:block;text-align:center;padding:7px 2px}.member .avatar{width:30px;height:30px;margin:auto;font-size:15px}.member-name{font-size:10px;margin-top:4px}.member-role{font-size:8px;overflow-wrap:anywhere}.chathead{min-height:60px;padding:8px}.chathead .avatar{width:36px;height:36px}#messages{padding:8px}.msg{max-width:92%;font-size:13px;padding:9px}.composer{padding:7px;gap:5px}.composer button{padding:10px 7px;min-width:45px;font-size:12px}.composer input{font-size:13px}.welcome-card{padding:19px}.welcome-logo{font-size:26px}.rule{font-size:13px;margin:11px 0}.voice-room{padding:8px}.voice-actions button{font-size:10px;padding:7px}.voice-state{font-size:11px}}
+@media(max-width:650px){header{height:70px;padding:10px}.logo{font-size:18px}#app{height:calc(100vh - 70px);grid-template-columns:112px 1fr}.sidebar{padding:6px}.profile{padding:7px}.myrow{display:block;text-align:center}.profile .avatar{margin:auto;width:38px;height:38px;font-size:18px}.profile .muted{font-size:9px;margin-top:5px}#myname{font-size:11px;overflow-wrap:anywhere}.editbox{padding-top:6px}.editbox input{padding:7px;font-size:10px}.editbox button{padding:7px 2px;font-size:10px}.section-title{font-size:11px;margin:12px 2px 6px}#onlineCount{font-size:9px;margin-left:2px}.member{display:block;text-align:center;padding:7px 2px}.member .avatar{width:30px;height:30px;margin:auto;font-size:15px}.member-name{font-size:10px;margin-top:4px}.member-role{font-size:8px;overflow-wrap:anywhere}.chathead{min-height:60px;padding:8px}.chathead .avatar{width:36px;height:36px}#messages{padding:8px}.msg{max-width:92%;font-size:13px;padding:9px}.composer{padding:7px;gap:5px}.composer button{padding:10px 7px;min-width:45px;font-size:12px}.composer input{font-size:13px}.welcome-card{padding:19px}.welcome-logo{font-size:26px}.rule{font-size:13px;margin:11px 0}.voice-room{padding:8px}.voice-actions button{font-size:10px;padding:7px}.voice-state{font-size:11px}}
 .video-room{background:#092b21;padding:12px;border-bottom:1px solid #087b55}
 .video-room h3{color:#f5d477;margin:0 0 10px}
 #videoRooms{display:flex;gap:7px;flex-wrap:wrap}
@@ -139,7 +139,7 @@ input{width:100%;padding:12px;border:1px solid #28584a;border-radius:9px;backgro
     overflow-x:auto;
     grid-template-columns:minmax(76px,22vw) minmax(0,1fr) minmax(76px,24vw);
     overflow-x:hidden;
-    height:calc(100vh - 112px);
+    height:calc(100vh - 70px);
   }
   #app>.sidebar{padding:8px}
   .side-panel{padding:8px;margin-bottom:9px}
@@ -345,7 +345,7 @@ input{width:100%;padding:12px;border:1px solid #28584a;border-radius:9px;backgro
   #app{
     grid-template-columns:minmax(76px,22vw) minmax(0,1fr) minmax(76px,24vw);
     grid-template-rows:minmax(0,1fr) auto;
-    height:calc(100vh - 112px);
+    height:calc(100vh - 70px);
     overflow:hidden;
   }
   #app>.rooms-sidebar,#app>.users-sidebar{min-width:0;min-height:0;overflow-y:auto}
@@ -372,8 +372,8 @@ input{width:100%;padding:12px;border:1px solid #28584a;border-radius:9px;backgro
     box-sizing:border-box;
   }
   #app{
-    height:calc(100dvh - 112px);
-    max-height:calc(100dvh - 112px);
+    height:calc(100dvh - 70px);
+    max-height:calc(100dvh - 70px);
     grid-template-rows:minmax(0,1fr) auto;
     overflow:hidden;
   }
@@ -486,7 +486,7 @@ input{width:100%;padding:12px;border:1px solid #28584a;border-radius:9px;backgro
 </style>
 </head>
 <body>
-<header class="lym-chat-header"><div id="lymRoomBanner" class="lym-room-banner" style="display:none"><img id="lymRoomBannerImage" alt="LYM REALM Chat Room banner"></div><button id="logoutBtn" onclick="logout()" style="display:none">Logout</button></header>
+<header><div><div class="logo">♛ LYM REALM CHAT</div><div class="sub">ONE REALM • ONE COMMUNITY</div></div><button id="logoutBtn" onclick="logout()" style="display:none">Logout</button></header>
 <div id="auth"><h2 id="authHeading">Welcome to LYM REALM</h2><div id="loginPanel"><input id="email" type="email" placeholder="Email address"><input id="password" type="password" placeholder="Password"><button onclick="login()">Login</button><button onclick="openSignupScreen()">Create Account</button><button onclick="openForgotScreen()" style="background:#a78328">Forgot Password?</button></div><div id="signupPanel" style="display:none"><h3>Create Your Account</h3><input id="signupEmail" type="email" placeholder="Enter your email"><input id="signupPassword" type="password" placeholder="Create password (at least 6 characters)"><button onclick="submitSignupScreen()">Create Account</button><button onclick="showLoginScreen()">Back to Login</button></div><div id="forgotPanel" style="display:none"><h3>Forgot Password</h3><p>Enter your account email. We will send you a password reset link.</p><input id="resetEmail" type="email" placeholder="Enter your registered email"><button onclick="submitForgotScreen()" style="background:#a78328">Send Reset Link</button><button onclick="showLoginScreen()">Back to Login</button></div><div id="passwordRecoveryPanel" style="display:none"><h3>Set New Password</h3><input id="newPassword" type="password" placeholder="New password (at least 6 characters)"><input id="confirmNewPassword" type="password" placeholder="Confirm new password"><button onclick="saveNewPassword()">Save New Password</button></div><p id="status"></p></div>
 <section aria-labelledby="lym-seo-heading" style="padding:16px 20px;background:#092b21;border-bottom:1px solid #087b55;color:#e8fff4">
   <h1 id="lym-seo-heading" style="margin:0 0 8px;color:#f5d477;font-size:22px">VisiChat &amp; Online Video Chat Rooms</h1>
@@ -498,7 +498,7 @@ input{width:100%;padding:12px;border:1px solid #28584a;border-radius:9px;backgro
 <div id="app"><aside class="sidebar"><div class="profile"><div class="myrow"><div class="avatar">👑</div><div><div class="muted">YOUR USERNAME</div><strong id="myname" class="green">Loading...</strong><div id="myrole" class="muted"></div></div></div><div class="editbox"><div class="muted">Change Username</div><input id="newUsername" maxlength="20" placeholder="New username"><button onclick="changeUsername()">Save Username</button></div></div>
 <div class="section-title">♛ COMMUNITY MEMBERS <span id="onlineCount">0 Online</span></div><div id="users">Loading members...</div></aside>
 <main class="chat"><div class="chathead"><div class="avatar">🌍</div><div><strong>🌍 MAIN PUBLIC CHAT</strong><div class="muted">Everyone is connected here</div></div></div>
-
+<div id="lymRoomBanner" style="display:none;padding:8px 14px;background:#10251f;text-align:center;border-bottom:1px solid #087b55"><img id="lymRoomBannerImage" alt="Chat Room banner" style="display:block;max-width:100%;max-height:180px;object-fit:contain;margin:0 auto;border-radius:8px"></div>
 <div class="composer"><details id="emojiDetails"><summary id="emojiBtn" title="Open emojis">😍</summary><div id="emojiPicker" aria-label="Emoji picker"><div style="color:#f5d477;font-weight:bold;margin-bottom:8px">Choose Emoji</div><div class="emoji-grid" id="emojiGrid"><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='😀';document.getElementById('message').focus()">😀</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='😍';document.getElementById('message').focus()">😍</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='🥰';document.getElementById('message').focus()">🥰</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='😘';document.getElementById('message').focus()">😘</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='😂';document.getElementById('message').focus()">😂</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='🤣';document.getElementById('message').focus()">🤣</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='🥳';document.getElementById('message').focus()">🥳</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='😎';document.getElementById('message').focus()">😎</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='🤩';document.getElementById('message').focus()">🤩</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='😭';document.getElementById('message').focus()">😭</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='🥺';document.getElementById('message').focus()">🥺</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='🤗';document.getElementById('message').focus()">🤗</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='👑';document.getElementById('message').focus()">👑</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='❤️';document.getElementById('message').focus()">❤️</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='💚';document.getElementById('message').focus()">💚</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='🔥';document.getElementById('message').focus()">🔥</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='🌹';document.getElementById('message').focus()">🌹</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='🦋';document.getElementById('message').focus()">🦋</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='🫶';document.getElementById('message').focus()">🫶</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='💯';document.getElementById('message').focus()">💯</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='✨';document.getElementById('message').focus()">✨</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='🎉';document.getElementById('message').focus()">🎉</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='👍';document.getElementById('message').focus()">👍</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='🙏';document.getElementById('message').focus()">🙏</button></div></div></details><input id="message" placeholder="Type a message..." onkeydown="if(event.key==='Enter')sendMessage()"><button id="sendBtn" onclick="sendMessage()">Send</button></div>
 <div id="messages"><div class="system-message">Welcome to LYM REALM PUBLIC CHAT</div></div>
 
@@ -590,39 +590,88 @@ async function toggleSpeaking(){
 }</script>
 <script>
 (function(){
-  const emojis="😀 😃 😄 😁 😆 😅 😂 🤣 🥹 😊 😇 🙂 🙃 😉 😍 🥰 😘 😗 😙 😚 😋 😛 😜 🤪 🤩 🥳 😎 🤗 🤭 🫣 🤔 🫡 😏 😴 😭 🥺 😤 😡 🤯 🥶 🤒 😈 👻 💀 🤖 👑 💎 ❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 🩷 💖 💗 💓 💞 💕 💘 💝 💟 ❤️‍🔥 💋 💯 🔥 ✨ ⭐ 🌟 💫 🎉 🎊 🎁 🌹 🌷 🌸 🌺 🦋 🫶 🤝 👏 🙌 👍 👎 💪 🤟 🤘 ✌️ 👌 🙏 🥂 🚀 🏆 🎵 🎶".split(" ");
   const picker=document.getElementById("emojiPicker");
   const grid=document.getElementById("emojiGrid");
-  const button=document.getElementById("emojiBtn");
   const input=document.getElementById("message");
-  if(!picker||!grid||!button||!input)return;
-  emojis.forEach(emoji=>{
+  const messages=document.getElementById("messages");
+  if(!picker||!grid||!input)return;
+  const fallback="😀 😃 😄 😁 😆 😅 😂 🤣 🥹 😊 😇 🙂 🙃 😉 😍 🥰 😘 😗 😙 😚 😋 😛 😜 🤪 🤩 🥳 😎 🤗 🤭 🫣 🤔 🫡 😏 😴 😭 🥺 😤 😡 🤯 🥶 🤒 😈 👻 💀 🤖 👑 💎 ❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 🩷 💖 💗 💓 💞 💕 💘 💝 💟 ❤️‍🔥 💋 💯 🔥 ✨ ⭐ 🌟 💫 🎉 🎊 🎁 🌹 🌷 🌸 🌺 🦋 🫶 🤝 👏 🙌 👍 👎 💪 🤟 🤘 ✌️ 👌 🙏 🥂 🚀 🏆 🎵 🎶".split(" ");
+  const columns=10, rows=17, total=167;
+  let spriteUrl="";
+  function addTextEmoji(emoji){
+    const start=input.selectionStart??input.value.length;
+    const end=input.selectionEnd??input.value.length;
+    input.value=input.value.slice(0,start)+emoji+input.value.slice(end);
+    const pos=start+emoji.length;
+    input.focus();input.setSelectionRange(pos,pos);
+    input.dispatchEvent(new Event("input",{bubbles:true}));
+  }
+  function addSpriteEmoji(index){
     const item=document.createElement("button");
-    item.type="button";
-    item.className="emoji-choice";
-    item.textContent=emoji;
-    item.title=emoji;
-    item.addEventListener("click",()=>{
-      const start=input.selectionStart??input.value.length;
-      const end=input.selectionEnd??input.value.length;
-      input.value=input.value.slice(0,start)+emoji+input.value.slice(end);
-      const pos=start+emoji.length;
-      input.focus();
-      input.setSelectionRange(pos,pos);
-      input.dispatchEvent(new Event("input",{bubbles:true}));
-    });
+    item.type="button";item.className="emoji-choice lym-sprite-choice";
+    item.title="LYM smiley "+String(index+1).padStart(3,"0");
+    const col=index%columns,row=Math.floor(index/columns);
+    item.style.backgroundImage='url("'+spriteUrl+'")';
+    item.style.backgroundSize=(columns*100)+"% "+(rows*100)+"%";
+    item.style.backgroundPosition=(col/(columns-1)*100)+"% "+(row/(rows-1)*100)+"%";
+    item.setAttribute("aria-label",item.title);
+    item.addEventListener("click",()=>{addTextEmoji(":lym"+String(index+1).padStart(3,"0")+":");});
     grid.appendChild(item);
-  });
-  button.addEventListener("click",()=>{
-    picker.classList.toggle("open");
-    if(picker.classList.contains("open"))input.focus();
-  });
-  document.addEventListener("click",event=>{
-    if(!picker.contains(event.target)&&!button.contains(event.target))picker.classList.remove("open");
-  });
-  input.addEventListener("keydown",event=>{
-    if(event.key==="Escape")picker.classList.remove("open");
-  });
+  }
+  function renderShortcodes(root){
+    if(!root||!spriteUrl)return;
+    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+    const nodes=[];let node;
+    while((node=walker.nextNode()))if(/:lym\d{3}:/.test(node.nodeValue))nodes.push(node);
+    nodes.forEach(textNode=>{
+      const parts=textNode.nodeValue.split(/(:lym\d{3}:)/g);
+      const fragment=document.createDocumentFragment();
+      parts.forEach(part=>{
+        const match=part.match(/^:lym(\d{3}):$/);
+        if(!match){if(part)fragment.appendChild(document.createTextNode(part));return;}
+        const index=Number(match[1])-1;
+        if(index<0||index>=total){fragment.appendChild(document.createTextNode(part));return;}
+        const span=document.createElement("span");
+        span.className="lym-custom-emoji";
+        span.title="LYM smiley "+match[1];
+        span.setAttribute("role","img");span.setAttribute("aria-label","LYM smiley "+match[1]);
+        span.style.backgroundImage='url("'+spriteUrl+'")';
+        span.style.backgroundSize=(columns*100)+"% "+(rows*100)+"%";
+        const col=index%columns,row=Math.floor(index/columns);
+        span.style.backgroundPosition=(col/(columns-1)*100)+"% "+(row/(rows-1)*100)+"%";
+        fragment.appendChild(span);
+      });
+      textNode.parentNode.replaceChild(fragment,textNode);
+    });
+  }
+  function useFallback(){
+    fallback.forEach(emoji=>{
+      const item=document.createElement("button");item.type="button";item.className="emoji-choice";item.textContent=emoji;item.title=emoji;
+      item.addEventListener("click",()=>addTextEmoji(emoji));grid.appendChild(item);
+    });
+  }
+  async function init(){
+    grid.innerHTML="";
+    try{
+      const {data,error}=await db.from("chat_room_settings").select("emoji_pack_path").eq("id",1).maybeSingle();
+      if(error)throw error;
+      const path=data?.emoji_pack_path||"";
+      if(!/\.png$/i.test(path))throw new Error("No converted smiley sheet is installed yet.");
+      const {data:publicData}=db.storage.from("chat-assets").getPublicUrl(path);
+      spriteUrl=publicData?.publicUrl||"";
+      if(!spriteUrl)throw new Error("Could not create smiley image URL.");
+      for(let i=0;i<total;i++)addSpriteEmoji(i);
+      renderShortcodes(messages);
+      if(messages)new MutationObserver(()=>renderShortcodes(messages)).observe(messages,{childList:true,subtree:true});
+      const style=document.createElement("style");
+      style.textContent=".lym-sprite-choice{aspect-ratio:104/82!important;min-height:34px!important;padding:0!important;background-repeat:no-repeat!important;background-color:#123c2d!important;background-size:1000% 1700%;}.lym-custom-emoji{display:inline-block;vertical-align:middle;width:52px;height:41px;background-repeat:no-repeat;background-size:1000% 1700%;margin:0 2px;}";
+      document.head.appendChild(style);
+    }catch(error){
+      console.info("Using standard emoji picker:",error.message);
+      useFallback();
+    }
+  }
+  init();
 })();
 </script>
 
@@ -943,22 +992,15 @@ loadMembers = async function(...args){
  }
  async function load(){
   try{
-   const {data,error}=await db.from("chat_room_settings").select("banner_path,banner_paths,theme").eq("id",1).maybeSingle();
+   const {data,error}=await db.from("chat_room_settings").select("banner_path,theme").eq("id",1).maybeSingle();
    if(error){console.warn("Chat appearance settings:",error.message);return;}
    if(!data)return;
    applyTheme(data.theme||{preset:"dark"});
    const banner=document.getElementById("lymRoomBanner"),img=document.getElementById("lymRoomBannerImage");
-   const paths=Array.isArray(data.banner_paths)&&data.banner_paths.length?data.banner_paths:(data.banner_path?[data.banner_path]:[]);
-   if(banner&&img&&paths.length){
-    const urls=paths.filter(Boolean).slice(0,12).map(path=>db.storage.from("chat-assets").getPublicUrl(path).data?.publicUrl).filter(Boolean);
-    if(urls.length){
-     let slideIndex=0;
-     if(window.lymBannerTimer)clearInterval(window.lymBannerTimer);
-     img.src=urls[0];banner.style.display="block";
-     img.style.transition="opacity .45s ease";
-     if(urls.length>1){window.lymBannerTimer=setInterval(()=>{img.style.opacity="0.25";setTimeout(()=>{slideIndex=(slideIndex+1)%urls.length;img.src=urls[slideIndex];img.style.opacity="1";},250);},5000);}
-    }
-   }else if(banner){banner.style.display="none";if(window.lymBannerTimer)clearInterval(window.lymBannerTimer);}
+   if(data.banner_path&&banner&&img){
+    const {data:asset}=db.storage.from("chat-assets").getPublicUrl(data.banner_path);
+    if(asset?.publicUrl){img.src=asset.publicUrl;banner.style.display="block";}
+   }else if(banner){banner.style.display="none";}
   }catch(error){console.warn("Could not load Chat Room appearance:",error);}
  }
  db.auth.getSession().then(({data})=>{if(data?.session)load();});
