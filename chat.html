@@ -498,6 +498,7 @@ input{width:100%;padding:12px;border:1px solid #28584a;border-radius:9px;backgro
 <div id="app"><aside class="sidebar"><div class="profile"><div class="myrow"><div class="avatar">👑</div><div><div class="muted">YOUR USERNAME</div><strong id="myname" class="green">Loading...</strong><div id="myrole" class="muted"></div></div></div><div class="editbox"><div class="muted">Change Username</div><input id="newUsername" maxlength="20" placeholder="New username"><button onclick="changeUsername()">Save Username</button></div></div>
 <div class="section-title">♛ COMMUNITY MEMBERS <span id="onlineCount">0 Online</span></div><div id="users">Loading members...</div></aside>
 <main class="chat"><div class="chathead"><div class="avatar">🌍</div><div><strong>🌍 MAIN PUBLIC CHAT</strong><div class="muted">Everyone is connected here</div></div></div>
+<div id="lymRoomBanner" style="display:none;padding:8px 14px;background:#10251f;text-align:center;border-bottom:1px solid #087b55"><img id="lymRoomBannerImage" alt="Chat Room banner" style="display:block;max-width:100%;max-height:180px;object-fit:contain;margin:0 auto;border-radius:8px"></div>
 <div class="composer"><details id="emojiDetails"><summary id="emojiBtn" title="Open emojis">😍</summary><div id="emojiPicker" aria-label="Emoji picker"><div style="color:#f5d477;font-weight:bold;margin-bottom:8px">Choose Emoji</div><div class="emoji-grid" id="emojiGrid"><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='😀';document.getElementById('message').focus()">😀</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='😍';document.getElementById('message').focus()">😍</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='🥰';document.getElementById('message').focus()">🥰</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='😘';document.getElementById('message').focus()">😘</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='😂';document.getElementById('message').focus()">😂</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='🤣';document.getElementById('message').focus()">🤣</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='🥳';document.getElementById('message').focus()">🥳</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='😎';document.getElementById('message').focus()">😎</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='🤩';document.getElementById('message').focus()">🤩</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='😭';document.getElementById('message').focus()">😭</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='🥺';document.getElementById('message').focus()">🥺</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='🤗';document.getElementById('message').focus()">🤗</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='👑';document.getElementById('message').focus()">👑</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='❤️';document.getElementById('message').focus()">❤️</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='💚';document.getElementById('message').focus()">💚</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='🔥';document.getElementById('message').focus()">🔥</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='🌹';document.getElementById('message').focus()">🌹</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='🦋';document.getElementById('message').focus()">🦋</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='🫶';document.getElementById('message').focus()">🫶</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='💯';document.getElementById('message').focus()">💯</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='✨';document.getElementById('message').focus()">✨</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='🎉';document.getElementById('message').focus()">🎉</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='👍';document.getElementById('message').focus()">👍</button><button type="button" class="emoji-choice" onclick="document.getElementById('message').value+='🙏';document.getElementById('message').focus()">🙏</button></div></div></details><input id="message" placeholder="Type a message..." onkeydown="if(event.key==='Enter')sendMessage()"><button id="sendBtn" onclick="sendMessage()">Send</button></div>
 <div id="messages"><div class="system-message">Welcome to LYM REALM PUBLIC CHAT</div></div>
 
@@ -922,4 +923,38 @@ loadMembers = async function(...args){
   await lymVoiceJoinSyncQueue;
   return result;
 };
+</script>
+\n
+<script>
+(function(){
+ const presets={
+  dark:{bg:"#061713",panel:"#09221c",accent:"#00a96b",text:"#ffffff",bubble:"#263c38",mine:"#007e50"},
+  light:{bg:"#f4f7f6",panel:"#ffffff",accent:"#087a55",text:"#17251f",bubble:"#e5eeea",mine:"#bcebd5"},
+  blue:{bg:"#071629",panel:"#102844",accent:"#2788d8",text:"#f4f8ff",bubble:"#203c59",mine:"#145f9e"},
+  green:{bg:"#071b12",panel:"#103523",accent:"#1ca66b",text:"#f3fff7",bubble:"#254b37",mine:"#087a4b"}
+ };
+ function validColor(value,fallback){return /^#[0-9a-fA-F]{6}$/.test(value||"")?value:fallback;}
+ function applyTheme(theme){
+  const preset=presets[theme?.preset]||presets.dark, c=theme?.colors||preset;
+  const v={bg:validColor(c.bg,preset.bg),panel:validColor(c.panel,preset.panel),accent:validColor(c.accent,preset.accent),text:validColor(c.text,preset.text),bubble:validColor(c.bubble,preset.bubble),mine:validColor(c.mine,preset.mine)};
+  let style=document.getElementById("lymRoomThemeStyle");
+  if(!style){style=document.createElement("style");style.id="lymRoomThemeStyle";document.head.appendChild(style);}
+  style.textContent='body{background:'+v.bg+'!important;color:'+v.text+'!important}header,.sidebar,.chathead,.composer{background:'+v.panel+'!important;color:'+v.text+'!important}#messages{background-color:'+v.bg+'!important;color:'+v.text+'!important}.msg{background:'+v.bubble+'!important;color:'+v.text+'!important}.msg.mine{background:'+v.mine+'!important;color:'+v.text+'!important}button{background:'+v.accent+'!important;color:'+v.text+'!important}';
+ }
+ async function load(){
+  try{
+   const {data,error}=await db.from("chat_room_settings").select("banner_path,theme").eq("id",1).maybeSingle();
+   if(error){console.warn("Chat appearance settings:",error.message);return;}
+   if(!data)return;
+   applyTheme(data.theme||{preset:"dark"});
+   const banner=document.getElementById("lymRoomBanner"),img=document.getElementById("lymRoomBannerImage");
+   if(data.banner_path&&banner&&img){
+    const {data:asset}=db.storage.from("chat-assets").getPublicUrl(data.banner_path);
+    if(asset?.publicUrl){img.src=asset.publicUrl;banner.style.display="block";}
+   }else if(banner){banner.style.display="none";}
+  }catch(error){console.warn("Could not load Chat Room appearance:",error);}
+ }
+ db.auth.getSession().then(({data})=>{if(data?.session)load();});
+ db.auth.onAuthStateChange((event,session)=>{if(session)load();});
+})();
 </script>
