@@ -950,7 +950,7 @@ loadMembers = async function(...args){
    const banner=document.getElementById("lymRoomBanner"),img=document.getElementById("lymRoomBannerImage");
    const paths=Array.isArray(data.banner_paths)&&data.banner_paths.length?data.banner_paths:(data.banner_path?[data.banner_path]:[]);
    if(banner&&img&&paths.length){
-    const urls=paths.slice(0,12).map(path=>db.storage.from("chat-assets").getPublicUrl(path).data?.publicUrl).filter(Boolean);
+    const urls=paths.filter(Boolean).slice(0,12).map(path=>db.storage.from("chat-assets").getPublicUrl(path).data?.publicUrl).filter(Boolean);
     if(urls.length){
      let slideIndex=0;
      if(window.lymBannerTimer)clearInterval(window.lymBannerTimer);
