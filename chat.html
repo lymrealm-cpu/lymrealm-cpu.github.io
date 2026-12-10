@@ -48,7 +48,22 @@ input{width:100%;padding:12px;border:1px solid #28584a;border-radius:9px;backgro
 .chat{display:flex;flex-direction:column;min-width:0}.chathead{min-height:70px;background:#09221c;display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid #087b55}.chathead .avatar{width:43px;height:43px}
 #messages{flex:1;overflow:auto;padding:18px;background-color:#071c17;background-image:radial-gradient(#173b30 1px,transparent 1px);background-size:22px 22px}
 .msg{max-width:75%;width:fit-content;background:#263c38;border-radius:14px;padding:10px 13px;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}.msg.mine{margin-left:auto;background:#007e50}
-.sender{font-size:12px;font-weight:bold;color:#ffd76a;margin-bottom:6px}.msg.mine .sender{color:#aaffd2}.time{font-size:10px;color:#c1d8cf;text-align:right;margin-top:7px}
+.sender{font-size:12px;font-weight:bold;color:#ffd76a;margin-bottom:6px}.msg.mine .sender{color:#aaffd2}
+.msg .sender,.msg.mine .sender{
+  display:inline-block;
+  color:transparent!important;
+  background:linear-gradient(90deg,#ffe58a 0%,#fff 22%,#7dffd0 45%,#ffe58a 68%,#fff 88%,#ffe58a 100%);
+  background-size:220% 100%;
+  background-position:0 50%;
+  -webkit-background-clip:text;
+  background-clip:text;
+  text-shadow:0 0 7px rgba(255,215,106,.28);
+  animation:lymNameShine 3.8s ease-in-out infinite,lymNameGlow 2.8s ease-in-out infinite;
+}
+@keyframes lymNameShine{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
+@keyframes lymNameGlow{0%,100%{filter:drop-shadow(0 0 1px rgba(255,215,106,.15))}50%{filter:drop-shadow(0 0 5px rgba(125,255,208,.48))}}
+@media(prefers-reduced-motion:reduce){.msg .sender,.msg.mine .sender{animation:none;background-position:50% 50%}}
+.time{font-size:10px;color:#c1d8cf;text-align:right;margin-top:7px}
 .msg audio{display:block;width:min(270px,65vw);max-width:100%;margin-top:8px}.system-message{text-align:center;color:#9bb6ad;font-size:12px;margin:15px}
 .composer{display:flex;gap:9px;padding:12px;background:#09221c;align-items:center}.composer input{margin:0;flex:1;min-width:0}.composer button{min-width:65px}
 #emojiBtn{min-width:44px;width:44px;padding:9px 4px;font-size:25px;line-height:1;filter:drop-shadow(0 3px 2px #0009)}
