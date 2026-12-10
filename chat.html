@@ -1067,4 +1067,66 @@ loadMembers = async function(...args){
  db.auth.getSession().then(({data})=>{if(data?.session)load();});
  db.auth.onAuthStateChange((event,session)=>{if(session)load();});
 })();
+
+<style id="lymPerUserNameStyles">
+.msg .sender[data-name-style="gold"]{background:linear-gradient(90deg,#ffe58a,#fff,#ffc247,#fff0a8)!important;background-size:220% 100%!important}
+.msg .sender[data-name-style="cyan"]{background:linear-gradient(90deg,#00eaff,#fff,#00a6ff,#8ffaff)!important;background-size:220% 100%!important;text-shadow:0 0 9px #00dfff!important}
+.msg .sender[data-name-style="purple"]{background:linear-gradient(90deg,#c084fc,#fff,#8b5cf6,#e9d5ff)!important;background-size:220% 100%!important;text-shadow:0 0 9px #a855f7!important}
+.msg .sender[data-name-style="rose"]{background:linear-gradient(90deg,#fb7185,#fff,#e11d48,#fecdd3)!important;background-size:220% 100%!important;text-shadow:0 0 9px #fb7185!important}
+.msg .sender[data-name-style="emerald"]{background:linear-gradient(90deg,#34d399,#fff,#059669,#a7f3d0)!important;background-size:220% 100%!important;text-shadow:0 0 9px #10b981!important}
+.msg .sender[data-name-style="rainbow"]{background:linear-gradient(90deg,#ff4d6d,#ffd166,#06d6a0,#4cc9f0,#c77dff,#ff4d6d)!important;background-size:300% 100%!important}
+.msg .sender[data-name-style="silver"]{background:linear-gradient(90deg,#94a3b8,#fff,#cbd5e1,#64748b)!important;background-size:220% 100%!important;text-shadow:0 0 8px #cbd5e1!important}
+.msg .sender[data-name-style="orange"]{background:linear-gradient(90deg,#fb923c,#fff7ed,#ea580c,#fdba74)!important;background-size:220% 100%!important;text-shadow:0 0 9px #f97316!important}
+.msg .sender[data-name-style="blue"]{background:linear-gradient(90deg,#60a5fa,#fff,#2563eb,#bfdbfe)!important;background-size:220% 100%!important;text-shadow:0 0 9px #3b82f6!important}
+.msg .sender[data-name-style="fire"]{background:linear-gradient(90deg,#f97316,#fde047,#ef4444,#f97316)!important;background-size:260% 100%!important;text-shadow:0 0 10px #ef4444!important}
+.msg .sender[data-name-style="pink"]{background:linear-gradient(90deg,#f9a8d4,#fff,#ec4899,#fbcfe8)!important;background-size:220% 100%!important;text-shadow:0 0 9px #ec4899!important}
+.msg .sender[data-name-style="ice"]{background:linear-gradient(90deg,#a5f3fc,#fff,#67e8f9,#bae6fd)!important;background-size:220% 100%!important;text-shadow:0 0 10px #67e8f9!important}
+.msg .sender[data-name-style]{color:transparent!important;-webkit-background-clip:text!important;background-clip:text!important;animation:lymNameShine 3.8s ease-in-out infinite,lymNameGlow 2.8s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.msg .sender[data-name-style]{animation:none!important;background-position:50% 50%!important}}
+</style>
+<script id="lymPerUserNameStyleLoader">
+(function(){
+ if(window.__lymPerUserNameStyleLoader)return;
+ window.__lymPerUserNameStyleLoader=true;
+ const styleByName=new Map();
+ const profilesByName=[];
+ let ready=false;
+ function apply(){
+  if(!ready)return;
+  document.querySelectorAll(".msg .sender").forEach(el=>{
+   const label=(el.textContent||"").trim();
+   let selected=null;
+   for(const item of profilesByName){
+    if(item.name&&label.includes(item.name)&&(!selected||item.name.length>selected.name.length))selected=item;
+   }
+   if(selected){
+    const style=styleByName.get(selected.id);
+    el.dataset.nameStyle=style||"gold";
+   }
+  });
+ }
+ async function loadStyles(){
+  try{
+   const [profilesResult,stylesResult]=await Promise.all([
+    db.from("profiles").select("id,username"),
+    db.from("member_name_styles").select("user_id,style")
+   ]);
+   if(profilesResult.error)throw profilesResult.error;
+   if(stylesResult.error)throw stylesResult.error;
+   profilesByName.splice(0,profilesByName.length,...(profilesResult.data||[]).map(p=>({id:p.id,name:p.username||""})));
+   styleByName.clear();
+   (stylesResult.data||[]).forEach(row=>styleByName.set(row.user_id,row.style));
+   ready=true;apply();
+  }catch(error){console.warn("Username styles could not be loaded:",error.message||error);}
+ }
+ const observer=new MutationObserver(apply);
+ function start(){
+  const target=document.getElementById("messages")||document.body;
+  observer.observe(target,{childList:true,subtree:true,characterData:true});
+  loadStyles();
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+ if(db?.auth?.onAuthStateChange)db.auth.onAuthStateChange((event,session)=>{if(session)loadStyles();else{ready=false;styleByName.clear();}});
+})();
+</script>
 </script>
