@@ -53,9 +53,10 @@ audio{width:100%;max-width:420px;margin-top:8px}
 <h2 class="section-title">🎨 Chat Room Appearance</h2>
 <p class="small">Only Super Admin can change these shared Chat Room settings.</p>
 <h3>📢 Room Banner</h3>
-<input id="roomBannerFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
-<button onclick="uploadRoomBanner()">Upload / Replace Banner</button>
-<button class="danger" onclick="removeRoomBanner()">Remove Banner</button>
+<input id="roomBannerFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple>
+<p class="small">Select up to 12 banner images together. They will rotate automatically every 5 seconds in the Chat Room.</p>
+<button onclick="uploadRoomBanner()">Upload / Replace Up To 12 Banners</button>
+<button class="danger" onclick="removeRoomBanner()">Remove All Banners</button>
 <div id="roomBannerStatus" class="small">No change made.</div>
 <hr style="border-color:#35405a">
 <h3>🌈 Theme Manager</h3>
@@ -538,36 +539,45 @@ const ROOM_THEME_PRESETS={dark:{bg:"#061713",panel:"#09221c",accent:"#00a96b",te
 function roomThemeValues(){return {bg:themeBg.value,panel:themePanel.value,accent:themeAccent.value,text:themeText.value,bubble:themeBubble.value,mine:themeMine.value};}
 function applyThemePresetToInputs(){const v=ROOM_THEME_PRESETS[roomThemePreset.value];if(v)Object.keys(v).forEach(k=>document.getElementById("theme"+k[0].toUpperCase()+k.slice(1)).value=v[k]);}
 async function loadAppearanceSettings(){
- const {data,error}=await db.from("chat_room_settings").select("banner_path,emoji_pack_path,theme").eq("id",1).maybeSingle();
+ const {data,error}=await db.from("chat_room_settings").select("banner_path,banner_paths,emoji_pack_path,theme").eq("id",1).maybeSingle();
  if(error){roomThemeStatus.textContent="Settings load error: "+error.message;return;}
  if(!data)return;
  const t=data.theme||{},colors=t.colors||ROOM_THEME_PRESETS[t.preset]||ROOM_THEME_PRESETS.dark;
  roomThemePreset.value=t.preset||"dark";
  Object.keys(colors).forEach(k=>{const el=document.getElementById("theme"+k[0].toUpperCase()+k.slice(1));if(el&&/^#[0-9a-fA-F]{6}$/.test(colors[k]))el.value=colors[k];});
- roomBannerStatus.textContent=data.banner_path?"Current banner: "+data.banner_path:"No banner is set.";
+ const paths=Array.isArray(data.banner_paths)?data.banner_paths:(data.banner_path?[data.banner_path]:[]);
+ roomBannerStatus.textContent=paths.length?paths.length+" of 12 banner(s) saved. Auto slider: 5 seconds.":"No banner is set.";
  emojiPackStatus.textContent=data.emoji_pack_path?"Saved emoji ZIP: "+data.emoji_pack_path+" (picker connection pending pack review).":"No emoji ZIP uploaded yet.";
 }
 async function uploadRoomBanner(){
- const file=roomBannerFile.files[0],status=roomBannerStatus;
- if(!file){status.textContent="Choose a banner image first.";return;}
- if(!["image/png","image/jpeg","image/webp","image/gif"].includes(file.type)){status.textContent="Use PNG, JPG, WEBP or GIF.";return;}
- if(file.size>15*1024*1024){status.textContent="Maximum image size is 15 MB.";return;}
- status.textContent="Uploading...";
- const old=await db.from("chat_room_settings").select("banner_path").eq("id",1).maybeSingle();
- const path="banners/"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
- const up=await db.storage.from("chat-assets").upload(path,file,{contentType:file.type,upsert:false});
- if(up.error){status.textContent="Upload failed: "+up.error.message;return;}
- const saved=await db.from("chat_room_settings").upsert({id:1,banner_path:path,updated_by:currentAdminId},{onConflict:"id"});
- if(saved.error){await db.storage.from("chat-assets").remove([path]);status.textContent="Save failed: "+saved.error.message;return;}
- if(old.data?.banner_path)await db.storage.from("chat-assets").remove([old.data.banner_path]);
- status.textContent="Banner saved. It will show in Chat Room after refresh.";roomBannerFile.value="";
+ const files=Array.from(document.getElementById("roomBannerFile").files||[]),status=document.getElementById("roomBannerStatus");
+ if(!files.length){status.textContent="Choose 1 to 12 banner images.";return;}
+ if(files.length>12){status.textContent="Maximum 12 banners allowed. Select 12 or fewer.";return;}
+ const allowed=["image/png","image/jpeg","image/webp","image/gif"];
+ for(const file of files){if(!allowed.includes(file.type)){status.textContent="Use PNG, JPG, WEBP or GIF only.";return;}if(file.size>15*1024*1024){status.textContent=file.name+" exceeds 15 MB.";return;}}
+ status.textContent="Uploading "+files.length+" banner(s)...";
+ const old=await db.from("chat_room_settings").select("banner_path,banner_paths").eq("id",1).maybeSingle();
+ const uploaded=[];
+ for(let i=0;i<files.length;i++){
+  const file=files[i],path="banners/"+Date.now()+"-"+i+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const up=await db.storage.from("chat-assets").upload(path,file,{contentType:file.type,upsert:false});
+  if(up.error){if(uploaded.length)await db.storage.from("chat-assets").remove(uploaded);status.textContent="Upload failed: "+up.error.message;return;}
+  uploaded.push(path);
+ }
+ const saved=await db.from("chat_room_settings").upsert({id:1,banner_path:uploaded[0],banner_paths:uploaded,updated_by:currentAdminId},{onConflict:"id"});
+ if(saved.error){await db.storage.from("chat-assets").remove(uploaded);status.textContent="Save failed: "+saved.error.message;return;}
+ const oldPaths=Array.isArray(old.data?.banner_paths)?old.data.banner_paths:(old.data?.banner_path?[old.data.banner_path]:[]);
+ const obsolete=oldPaths.filter(path=>!uploaded.includes(path));
+ if(obsolete.length)await db.storage.from("chat-assets").remove(obsolete);
+ status.textContent=uploaded.length+" banner(s) saved. Chat Room slider changes every 5 seconds.";document.getElementById("roomBannerFile").value="";
 }
 async function removeRoomBanner(){
- const old=await db.from("chat_room_settings").select("banner_path").eq("id",1).maybeSingle();
- const {error}=await db.from("chat_room_settings").upsert({id:1,banner_path:null,updated_by:currentAdminId},{onConflict:"id"});
+ const old=await db.from("chat_room_settings").select("banner_path,banner_paths").eq("id",1).maybeSingle();
+ const {error}=await db.from("chat_room_settings").upsert({id:1,banner_path:null,banner_paths:[],updated_by:currentAdminId},{onConflict:"id"});
  if(error){roomBannerStatus.textContent="Remove failed: "+error.message;return;}
- if(old.data?.banner_path)await db.storage.from("chat-assets").remove([old.data.banner_path]);
- roomBannerStatus.textContent="Banner removed.";
+ const paths=Array.isArray(old.data?.banner_paths)?old.data.banner_paths:(old.data?.banner_path?[old.data.banner_path]:[]);
+ if(paths.length)await db.storage.from("chat-assets").remove(paths);
+ roomBannerStatus.textContent="All banners removed.";
 }
 async function saveRoomTheme(){
  roomThemeStatus.textContent="Saving...";
