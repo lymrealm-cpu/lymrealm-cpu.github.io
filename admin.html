@@ -556,29 +556,31 @@ async function uploadRoomBanner(slot){
  status.textContent="Uploading...";
  const old=await db.from("chat_room_settings").select("banner_path,banner_paths").eq("id",1).maybeSingle();
  const paths=Array.isArray(old.data?.banner_paths)?[...old.data.banner_paths]:(old.data?.banner_path?[old.data.banner_path]:[]);
+ while(paths.length<12)paths.push(null);
  const path="banners/"+Date.now()+"-"+slot+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
  const up=await db.storage.from("chat-assets").upload(path,file,{contentType:file.type,upsert:false});
  if(up.error){status.textContent="Upload failed: "+up.error.message;return;}
  const previous=paths[slot];
  paths[slot]=path;
- const compact=paths.filter(Boolean).slice(0,12);
- const saved=await db.from("chat_room_settings").upsert({id:1,banner_path:compact[0]||null,banner_paths:compact,updated_by:currentAdminId},{onConflict:"id"});
+ const saved=await db.from("chat_room_settings").upsert({id:1,banner_path:paths.find(Boolean)||null,banner_paths:paths,updated_by:currentAdminId},{onConflict:"id"});
  if(saved.error){await db.storage.from("chat-assets").remove([path]);status.textContent="Save failed: "+saved.error.message;return;}
  if(previous&&previous!==path)await db.storage.from("chat-assets").remove([previous]);
  status.textContent="Saved successfully.";
  fileInput.value="";
- roomBannerStatus.textContent=compact.length+" of 12 banner slot(s) saved. Auto slider: 5 seconds.";
+ roomBannerStatus.textContent=paths.filter(Boolean).length+" of 12 banner slot(s) saved. Auto slider: 5 seconds.";
 }
 async function removeRoomBanner(slot){
  const status=document.getElementById("roomBannerSlotStatus"+(slot+1));
  const old=await db.from("chat_room_settings").select("banner_path,banner_paths").eq("id",1).maybeSingle();
  const paths=Array.isArray(old.data?.banner_paths)?[...old.data.banner_paths]:(old.data?.banner_path?[old.data.banner_path]:[]);
- const removed=paths.splice(slot,1)[0];
- const {error}=await db.from("chat_room_settings").upsert({id:1,banner_path:paths[0]||null,banner_paths:paths,updated_by:currentAdminId},{onConflict:"id"});
+ const removed=paths[slot];
+ while(paths.length<12)paths.push(null);
+ paths[slot]=null;
+ const {error}=await db.from("chat_room_settings").upsert({id:1,banner_path:paths.find(Boolean)||null,banner_paths:paths,updated_by:currentAdminId},{onConflict:"id"});
  if(error){status.textContent="Remove failed: "+error.message;return;}
  if(removed)await db.storage.from("chat-assets").remove([removed]);
- status.textContent="Removed. Later banners move up one slot.";
- roomBannerStatus.textContent=paths.length+" of 12 banner slot(s) saved.";
+ status.textContent="Removed from this slot.";
+ roomBannerStatus.textContent=paths.filter(Boolean).length+" of 12 banner slot(s) saved.";
 }
 async function saveRoomTheme(){
  roomThemeStatus.textContent="Saving...";
