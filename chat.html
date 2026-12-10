@@ -590,39 +590,88 @@ async function toggleSpeaking(){
 }</script>
 <script>
 (function(){
-  const emojis="😀 😃 😄 😁 😆 😅 😂 🤣 🥹 😊 😇 🙂 🙃 😉 😍 🥰 😘 😗 😙 😚 😋 😛 😜 🤪 🤩 🥳 😎 🤗 🤭 🫣 🤔 🫡 😏 😴 😭 🥺 😤 😡 🤯 🥶 🤒 😈 👻 💀 🤖 👑 💎 ❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 🩷 💖 💗 💓 💞 💕 💘 💝 💟 ❤️‍🔥 💋 💯 🔥 ✨ ⭐ 🌟 💫 🎉 🎊 🎁 🌹 🌷 🌸 🌺 🦋 🫶 🤝 👏 🙌 👍 👎 💪 🤟 🤘 ✌️ 👌 🙏 🥂 🚀 🏆 🎵 🎶".split(" ");
   const picker=document.getElementById("emojiPicker");
   const grid=document.getElementById("emojiGrid");
-  const button=document.getElementById("emojiBtn");
   const input=document.getElementById("message");
-  if(!picker||!grid||!button||!input)return;
-  emojis.forEach(emoji=>{
+  const messages=document.getElementById("messages");
+  if(!picker||!grid||!input)return;
+  const fallback="😀 😃 😄 😁 😆 😅 😂 🤣 🥹 😊 😇 🙂 🙃 😉 😍 🥰 😘 😗 😙 😚 😋 😛 😜 🤪 🤩 🥳 😎 🤗 🤭 🫣 🤔 🫡 😏 😴 😭 🥺 😤 😡 🤯 🥶 🤒 😈 👻 💀 🤖 👑 💎 ❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 🩷 💖 💗 💓 💞 💕 💘 💝 💟 ❤️‍🔥 💋 💯 🔥 ✨ ⭐ 🌟 💫 🎉 🎊 🎁 🌹 🌷 🌸 🌺 🦋 🫶 🤝 👏 🙌 👍 👎 💪 🤟 🤘 ✌️ 👌 🙏 🥂 🚀 🏆 🎵 🎶".split(" ");
+  const columns=10, rows=17, total=167;
+  let spriteUrl="";
+  function addTextEmoji(emoji){
+    const start=input.selectionStart??input.value.length;
+    const end=input.selectionEnd??input.value.length;
+    input.value=input.value.slice(0,start)+emoji+input.value.slice(end);
+    const pos=start+emoji.length;
+    input.focus();input.setSelectionRange(pos,pos);
+    input.dispatchEvent(new Event("input",{bubbles:true}));
+  }
+  function addSpriteEmoji(index){
     const item=document.createElement("button");
-    item.type="button";
-    item.className="emoji-choice";
-    item.textContent=emoji;
-    item.title=emoji;
-    item.addEventListener("click",()=>{
-      const start=input.selectionStart??input.value.length;
-      const end=input.selectionEnd??input.value.length;
-      input.value=input.value.slice(0,start)+emoji+input.value.slice(end);
-      const pos=start+emoji.length;
-      input.focus();
-      input.setSelectionRange(pos,pos);
-      input.dispatchEvent(new Event("input",{bubbles:true}));
-    });
+    item.type="button";item.className="emoji-choice lym-sprite-choice";
+    item.title="LYM smiley "+String(index+1).padStart(3,"0");
+    const col=index%columns,row=Math.floor(index/columns);
+    item.style.backgroundImage='url("'+spriteUrl+'")';
+    item.style.backgroundSize=(columns*100)+"% "+(rows*100)+"%";
+    item.style.backgroundPosition=(col/(columns-1)*100)+"% "+(row/(rows-1)*100)+"%";
+    item.setAttribute("aria-label",item.title);
+    item.addEventListener("click",()=>{addTextEmoji(":lym"+String(index+1).padStart(3,"0")+":");});
     grid.appendChild(item);
-  });
-  button.addEventListener("click",()=>{
-    picker.classList.toggle("open");
-    if(picker.classList.contains("open"))input.focus();
-  });
-  document.addEventListener("click",event=>{
-    if(!picker.contains(event.target)&&!button.contains(event.target))picker.classList.remove("open");
-  });
-  input.addEventListener("keydown",event=>{
-    if(event.key==="Escape")picker.classList.remove("open");
-  });
+  }
+  function renderShortcodes(root){
+    if(!root||!spriteUrl)return;
+    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+    const nodes=[];let node;
+    while((node=walker.nextNode()))if(/:lym\d{3}:/.test(node.nodeValue))nodes.push(node);
+    nodes.forEach(textNode=>{
+      const parts=textNode.nodeValue.split(/(:lym\d{3}:)/g);
+      const fragment=document.createDocumentFragment();
+      parts.forEach(part=>{
+        const match=part.match(/^:lym(\d{3}):$/);
+        if(!match){if(part)fragment.appendChild(document.createTextNode(part));return;}
+        const index=Number(match[1])-1;
+        if(index<0||index>=total){fragment.appendChild(document.createTextNode(part));return;}
+        const span=document.createElement("span");
+        span.className="lym-custom-emoji";
+        span.title="LYM smiley "+match[1];
+        span.setAttribute("role","img");span.setAttribute("aria-label","LYM smiley "+match[1]);
+        span.style.backgroundImage='url("'+spriteUrl+'")';
+        span.style.backgroundSize=(columns*100)+"% "+(rows*100)+"%";
+        const col=index%columns,row=Math.floor(index/columns);
+        span.style.backgroundPosition=(col/(columns-1)*100)+"% "+(row/(rows-1)*100)+"%";
+        fragment.appendChild(span);
+      });
+      textNode.parentNode.replaceChild(fragment,textNode);
+    });
+  }
+  function useFallback(){
+    fallback.forEach(emoji=>{
+      const item=document.createElement("button");item.type="button";item.className="emoji-choice";item.textContent=emoji;item.title=emoji;
+      item.addEventListener("click",()=>addTextEmoji(emoji));grid.appendChild(item);
+    });
+  }
+  async function init(){
+    grid.innerHTML="";
+    try{
+      const {data,error}=await db.from("chat_room_settings").select("emoji_pack_path").eq("id",1).maybeSingle();
+      if(error)throw error;
+      const path=data?.emoji_pack_path||"";
+      if(!/\.png$/i.test(path))throw new Error("No converted smiley sheet is installed yet.");
+      const {data:publicData}=db.storage.from("chat-assets").getPublicUrl(path);
+      spriteUrl=publicData?.publicUrl||"";
+      if(!spriteUrl)throw new Error("Could not create smiley image URL.");
+      for(let i=0;i<total;i++)addSpriteEmoji(i);
+      renderShortcodes(messages);
+      if(messages)new MutationObserver(()=>renderShortcodes(messages)).observe(messages,{childList:true,subtree:true});
+      const style=document.createElement("style");
+      style.textContent=".lym-sprite-choice{aspect-ratio:104/82!important;min-height:34px!important;padding:0!important;background-repeat:no-repeat!important;background-color:#123c2d!important;background-size:1000% 1700%;}.lym-custom-emoji{display:inline-block;vertical-align:middle;width:52px;height:41px;background-repeat:no-repeat;background-size:1000% 1700%;margin:0 2px;}";
+      document.head.appendChild(style);
+    }catch(error){
+      console.info("Using standard emoji picker:",error.message);
+      useFallback();
+    }
+  }
+  init();
 })();
 </script>
 
