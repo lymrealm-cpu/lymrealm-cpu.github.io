@@ -611,9 +611,8 @@ async function toggleSpeaking(){
     item.type="button";item.className="emoji-choice lym-sprite-choice";
     item.title="LYM smiley "+String(index+1).padStart(3,"0");
     const col=index%columns,row=Math.floor(index/columns);
-    item.style.backgroundImage='url("'+spriteUrl+'")';
-    item.style.backgroundSize=(columns*100)+"% "+(rows*100)+"%";
-    item.style.backgroundPosition=(col/(columns-1)*100)+"% "+(row/(rows-1)*100)+"%";
+    item.style.setProperty("--lym-sprite",'url("'+spriteUrl+'")');
+    item.style.setProperty("--lym-position",(col/(columns-1)*100)+"% "+(row/(rows-1)*100)+"%");
     item.setAttribute("aria-label",item.title);
     item.addEventListener("click",()=>{addTextEmoji(":lym"+String(index+1).padStart(3,"0")+":");});
     grid.appendChild(item);
@@ -664,7 +663,7 @@ async function toggleSpeaking(){
       renderShortcodes(messages);
       if(messages)new MutationObserver(()=>renderShortcodes(messages)).observe(messages,{childList:true,subtree:true});
       const style=document.createElement("style");
-      style.textContent=".lym-sprite-choice{aspect-ratio:104/82!important;min-height:34px!important;padding:0!important;background-repeat:no-repeat!important;background-color:#123c2d!important;background-size:1000% 1700%;}.lym-custom-emoji{display:inline-block;vertical-align:middle;width:52px;height:41px;background-repeat:no-repeat;background-size:1000% 1700%;margin:0 2px;}";
+      style.textContent=".emoji-choice.lym-sprite-choice{aspect-ratio:104/82!important;min-height:34px!important;padding:0!important;background:transparent!important;background-image:var(--lym-sprite)!important;background-repeat:no-repeat!important;background-size:1000% 1700%!important;background-position:var(--lym-position)!important;border:0!important;box-shadow:none!important;filter:none!important;}.lym-custom-emoji{display:inline-block;vertical-align:middle;width:52px;height:41px;background-repeat:no-repeat;background-size:1000% 1700%;margin:0 2px;}";
       document.head.appendChild(style);
     }catch(error){
       console.info("Using standard emoji picker:",error.message);
