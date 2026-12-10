@@ -923,3 +923,37 @@ loadMembers = async function(...args){
   return result;
 };
 </script>
+\n
+<script>
+(function(){
+ const presets={
+  dark:{bg:"#061713",panel:"#09221c",accent:"#00a96b",text:"#ffffff",bubble:"#263c38",mine:"#007e50"},
+  light:{bg:"#f4f7f6",panel:"#ffffff",accent:"#087a55",text:"#17251f",bubble:"#e5eeea",mine:"#bcebd5"},
+  blue:{bg:"#071629",panel:"#102844",accent:"#2788d8",text:"#f4f8ff",bubble:"#203c59",mine:"#145f9e"},
+  green:{bg:"#071b12",panel:"#103523",accent:"#1ca66b",text:"#f3fff7",bubble:"#254b37",mine:"#087a4b"}
+ };
+ function validColor(value,fallback){return /^#[0-9a-fA-F]{6}$/.test(value||"")?value:fallback;}
+ function applyTheme(theme){
+  const preset=presets[theme?.preset]||presets.dark, c=theme?.colors||preset;
+  const v={bg:validColor(c.bg,preset.bg),panel:validColor(c.panel,preset.panel),accent:validColor(c.accent,preset.accent),text:validColor(c.text,preset.text),bubble:validColor(c.bubble,preset.bubble),mine:validColor(c.mine,preset.mine)};
+  let style=document.getElementById("lymRoomThemeStyle");
+  if(!style){style=document.createElement("style");style.id="lymRoomThemeStyle";document.head.appendChild(style);}
+  style.textContent='body{background:'+v.bg+'!important;color:'+v.text+'!important}header,.sidebar,.chathead,.composer{background:'+v.panel+'!important;color:'+v.text+'!important}#messages{background-color:'+v.bg+'!important;color:'+v.text+'!important}.msg{background:'+v.bubble+'!important;color:'+v.text+'!important}.msg.mine{background:'+v.mine+'!important;color:'+v.text+'!important}button{background:'+v.accent+'!important;color:'+v.text+'!important}';
+ }
+ async function load(){
+  try{
+   const {data,error}=await db.from("chat_room_settings").select("banner_path,theme").eq("id",1).maybeSingle();
+   if(error){console.warn("Chat appearance settings:",error.message);return;}
+   if(!data)return;
+   applyTheme(data.theme||{preset:"dark"});
+   const banner=document.getElementById("lymRoomBanner"),img=document.getElementById("lymRoomBannerImage");
+   if(data.banner_path&&banner&&img){
+    const {data:asset}=db.storage.from("chat-assets").getPublicUrl(data.banner_path);
+    if(asset?.publicUrl){img.src=asset.publicUrl;banner.style.display="block";}
+   }else if(banner){banner.style.display="none";}
+  }catch(error){console.warn("Could not load Chat Room appearance:",error);}
+ }
+ db.auth.getSession().then(({data})=>{if(data?.session)load();});
+ db.auth.onAuthStateChange((event,session)=>{if(session)load();});
+})();
+</script>
