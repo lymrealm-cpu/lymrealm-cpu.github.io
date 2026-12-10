@@ -317,6 +317,45 @@ async function loadMembers(){
   };
   div.append(select,save);
 
+  // USERNAME STYLE
+  const styleLabel=document.createElement("div");
+  styleLabel.className="small";
+  styleLabel.textContent="✨ Username Style";
+  const styleSelect=document.createElement("select");
+  const styleOptions=[
+   ["gold","Gold Shine"],["cyan","Cyan Neon"],["purple","Royal Purple"],["rose","Rose Glow"],
+   ["emerald","Emerald"],["rainbow","Rainbow"],["silver","Silver"],["orange","Orange Flame"],
+   ["blue","Ocean Blue"],["fire","Fire Glow"],["pink","Pink Glow"],["ice","Ice Crystal"]
+  ];
+  styleOptions.forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;styleSelect.appendChild(option);});
+  const styleStatus=document.createElement("span");
+  styleStatus.className="small";
+  styleStatus.textContent="Loading style...";
+  const styleLoad=await db.from("member_name_styles").select("style").eq("user_id",p.id).maybeSingle();
+  styleSelect.value=styleLoad.data?.style||"gold";
+  styleStatus.textContent=styleLoad.error?"Style load failed":(styleLoad.data?"Current style: "+styleSelect.options[styleSelect.selectedIndex].text:"Default style: Gold Shine");
+  const styleSave=document.createElement("button");
+  styleSave.textContent="Save Username Style";
+  styleSave.onclick=async()=>{
+   styleSave.disabled=true;
+   styleStatus.textContent="Saving...";
+   const {error}=await db.from("member_name_styles").upsert({user_id:p.id,style:styleSelect.value,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+   styleSave.disabled=false;
+   if(error){styleStatus.textContent="Save failed: "+error.message;return;}
+   styleStatus.textContent="Saved: "+styleSelect.options[styleSelect.selectedIndex].text;
+  };
+  const styleReset=document.createElement("button");
+  styleReset.className="warning";
+  styleReset.textContent="Reset Style";
+  styleReset.onclick=async()=>{
+   styleReset.disabled=true;
+   const {error}=await db.from("member_name_styles").delete().eq("user_id",p.id);
+   styleReset.disabled=false;
+   styleStatus.textContent=error?"Reset failed: "+error.message:"Reset to default Gold Shine.";
+   if(!error)styleSelect.value="gold";
+  };
+  div.append(styleLabel,styleSelect,styleSave,styleReset,styleStatus);
+
   // MUTE
   const duration=document.createElement("select");
   [[5,"5 Minutes"],[60,"1 Hour"],[180,"3 Hours"],[1440,"24 Hours"]].forEach(item=>{
