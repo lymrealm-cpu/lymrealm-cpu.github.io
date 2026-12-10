@@ -49,6 +49,37 @@ audio{width:100%;max-width:420px;margin-top:8px}
 <div id="securityMonitorEvents"></div>
 </div>
 
+<div class="card" id="appearanceManagerCard">
+<h2 class="section-title">🎨 Chat Room Appearance</h2>
+<p class="small">Only Super Admin can change these shared Chat Room settings.</p>
+<h3>📢 Room Banner</h3>
+<input id="roomBannerFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+<button onclick="uploadRoomBanner()">Upload / Replace Banner</button>
+<button class="danger" onclick="removeRoomBanner()">Remove Banner</button>
+<div id="roomBannerStatus" class="small">No change made.</div>
+<hr style="border-color:#35405a">
+<h3>🌈 Theme Manager</h3>
+<label for="roomThemePreset">Theme preset</label>
+<select id="roomThemePreset" onchange="applyThemePresetToInputs()">
+<option value="dark">Dark Green</option><option value="light">Light</option><option value="blue">Blue</option><option value="green">Green</option><option value="custom">Custom</option>
+</select>
+<div class="small">Background · Panel · Accent · Text · Chat Bubble · My Bubble</div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+<label>Background <input type="color" id="themeBg" value="#061713"></label>
+<label>Panel <input type="color" id="themePanel" value="#09221c"></label>
+<label>Accent <input type="color" id="themeAccent" value="#00a96b"></label>
+<label>Text <input type="color" id="themeText" value="#ffffff"></label>
+<label>Chat Bubble <input type="color" id="themeBubble" value="#263c38"></label>
+<label>My Bubble <input type="color" id="themeMine" value="#007e50"></label>
+</div>
+<button onclick="saveRoomTheme()">Save Theme</button>
+<div id="roomThemeStatus" class="small">Choose a theme and save.</div>
+<hr style="border-color:#35405a">
+<h3>😀 Emoji Pack ZIP</h3>
+<input id="emojiPackFile" type="file" accept=".zip,application/zip,application/x-zip-compressed">
+<button onclick="uploadEmojiPack()">Upload Complete Emoji ZIP</button>
+<div id="emojiPackStatus" class="small">ZIP is stored securely. Its contents must be checked and connected to the picker before members can use the images.</div>
+</div>
 <div class="card">
 <h2>👥 Member Management</h2>
 <div id="members">Loading members...</div>
@@ -499,6 +530,64 @@ async function loadNotifications(){
    new Date(n.created_at).toLocaleString()+(n.is_read?"":" — NEW");
   box.appendChild(p);
  });
+}
+
+
+const ROOM_THEME_PRESETS={dark:{bg:"#061713",panel:"#09221c",accent:"#00a96b",text:"#ffffff",bubble:"#263c38",mine:"#007e50"},light:{bg:"#f4f7f6",panel:"#ffffff",accent:"#087a55",text:"#17251f",bubble:"#e5eeea",mine:"#bcebd5"},blue:{bg:"#071629",panel:"#102844",accent:"#2788d8",text:"#f4f8ff",bubble:"#203c59",mine:"#145f9e"},green:{bg:"#071b12",panel:"#103523",accent:"#1ca66b",text:"#f3fff7",bubble:"#254b37",mine:"#087a4b"}};
+function roomThemeValues(){return {bg:themeBg.value,panel:themePanel.value,accent:themeAccent.value,text:themeText.value,bubble:themeBubble.value,mine:themeMine.value};}
+function applyThemePresetToInputs(){const v=ROOM_THEME_PRESETS[roomThemePreset.value];if(v)Object.keys(v).forEach(k=>document.getElementById("theme"+k[0].toUpperCase()+k.slice(1)).value=v[k]);}
+async function loadAppearanceSettings(){
+ const {data,error}=await db.from("chat_room_settings").select("banner_path,emoji_pack_path,theme").eq("id",1).maybeSingle();
+ if(error){roomThemeStatus.textContent="Settings load error: "+error.message;return;}
+ if(!data)return;
+ const t=data.theme||{},colors=t.colors||ROOM_THEME_PRESETS[t.preset]||ROOM_THEME_PRESETS.dark;
+ roomThemePreset.value=t.preset||"dark";
+ Object.keys(colors).forEach(k=>{const el=document.getElementById("theme"+k[0].toUpperCase()+k.slice(1));if(el&&/^#[0-9a-fA-F]{6}$/.test(colors[k]))el.value=colors[k];});
+ roomBannerStatus.textContent=data.banner_path?"Current banner: "+data.banner_path:"No banner is set.";
+ emojiPackStatus.textContent=data.emoji_pack_path?"Saved emoji ZIP: "+data.emoji_pack_path+" (picker connection pending pack review).":"No emoji ZIP uploaded yet.";
+}
+async function uploadRoomBanner(){
+ const file=roomBannerFile.files[0],status=roomBannerStatus;
+ if(!file){status.textContent="Choose a banner image first.";return;}
+ if(!["image/png","image/jpeg","image/webp","image/gif"].includes(file.type)){status.textContent="Use PNG, JPG, WEBP or GIF.";return;}
+ if(file.size>15*1024*1024){status.textContent="Maximum image size is 15 MB.";return;}
+ status.textContent="Uploading...";
+ const old=await db.from("chat_room_settings").select("banner_path").eq("id",1).maybeSingle();
+ const path="banners/"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+ const up=await db.storage.from("chat-assets").upload(path,file,{contentType:file.type,upsert:false});
+ if(up.error){status.textContent="Upload failed: "+up.error.message;return;}
+ const saved=await db.from("chat_room_settings").upsert({id:1,banner_path:path,updated_by:currentAdminId},{onConflict:"id"});
+ if(saved.error){await db.storage.from("chat-assets").remove([path]);status.textContent="Save failed: "+saved.error.message;return;}
+ if(old.data?.banner_path)await db.storage.from("chat-assets").remove([old.data.banner_path]);
+ status.textContent="Banner saved. It will show in Chat Room after refresh.";roomBannerFile.value="";
+}
+async function removeRoomBanner(){
+ const old=await db.from("chat_room_settings").select("banner_path").eq("id",1).maybeSingle();
+ const {error}=await db.from("chat_room_settings").upsert({id:1,banner_path:null,updated_by:currentAdminId},{onConflict:"id"});
+ if(error){roomBannerStatus.textContent="Remove failed: "+error.message;return;}
+ if(old.data?.banner_path)await db.storage.from("chat-assets").remove([old.data.banner_path]);
+ roomBannerStatus.textContent="Banner removed.";
+}
+async function saveRoomTheme(){
+ roomThemeStatus.textContent="Saving...";
+ const theme={preset:roomThemePreset.value,colors:roomThemeValues()};
+ const {error}=await db.from("chat_room_settings").upsert({id:1,theme,updated_by:currentAdminId},{onConflict:"id"});
+ roomThemeStatus.textContent=error?"Save failed: "+error.message:"Theme saved. Chat Room applies it after refresh.";
+}
+async function uploadEmojiPack(){
+ const file=emojiPackFile.files[0],status=emojiPackStatus;
+ if(!file){status.textContent="Choose your complete emoji ZIP first.";return;}
+ if(file.size>15*1024*1024){status.textContent="Maximum ZIP size is 15 MB.";return;}
+ if(!/\.zip$/i.test(file.name)){status.textContent="Choose a .zip archive.";return;}
+ status.textContent="Uploading ZIP...";
+ const old=await db.from("chat_room_settings").select("emoji_pack_path").eq("id",1).maybeSingle();
+ const path="emoji-packs/"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+ const up=await db.storage.from("chat-assets").upload(path,file,{contentType:"application/zip",upsert:false});
+ if(up.error){status.textContent="Upload failed: "+up.error.message;return;}
+ const saved=await db.from("chat_room_settings").upsert({id:1,emoji_pack_path:path,updated_by:currentAdminId},{onConflict:"id"});
+ if(saved.error){await db.storage.from("chat-assets").remove([path]);status.textContent="Save failed: "+saved.error.message;return;}
+ if(old.data?.emoji_pack_path)await db.storage.from("chat-assets").remove([old.data.emoji_pack_path]);
+ status.textContent="Emoji ZIP stored. We must inspect its file names and connect the pack to the picker before it becomes usable.";emojiPackFile.value="";
 }
 
 startAdmin();
