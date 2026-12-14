@@ -990,10 +990,14 @@ async function submitForgotScreen(){
   if(loading || stopped)return;
   loading=true;
   try{
-   const sessionResult=await db.auth.getSession();
+   if(!isLoginVisible())return;
+   // Fetch session and music setting together to avoid sequential network delays.
+   const [sessionResult,result]=await Promise.all([
+    db.auth.getSession(),
+    db.from("login_music_settings").select("file_path").eq("id",1).maybeSingle()
+   ]);
    if(sessionResult.data && sessionResult.data.session){stopLoginMusic();return;}
    if(!isLoginVisible())return;
-   const result=await db.from("login_music_settings").select("file_path").eq("id",1).maybeSingle();
    if(result.error || !result.data || !result.data.file_path)return;
    const publicResult=db.storage.from("chat-assets").getPublicUrl(result.data.file_path);
    const url=publicResult && publicResult.data && publicResult.data.publicUrl;
