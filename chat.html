@@ -955,6 +955,83 @@ async function submitForgotScreen(){
   catch(error){ showStatus("Password reset failed: " + (error?.message || error)); }
 }
 </script>
+
+<script id="LYM_LOGIN_PAGE_BACKGROUND_MUSIC_V1">
+(function(){
+ let audio=null, stopTimer=null, started=false, stopped=false, loading=false;
+ function isLoginVisible(){
+  const auth=document.getElementById("auth");
+  const panel=document.getElementById("loginPanel");
+  return !!(auth && panel && getComputedStyle(auth).display!=="none" && getComputedStyle(panel).display!=="none");
+ }
+ function removeGestureListeners(){
+  document.removeEventListener("pointerdown",onFirstGesture,true);
+  document.removeEventListener("touchstart",onFirstGesture,true);
+  document.removeEventListener("keydown",onFirstGesture,true);
+ }
+ function stopLoginMusic(){
+  stopped=true;
+  if(stopTimer){clearTimeout(stopTimer);stopTimer=null;}
+  if(audio){audio.pause();try{audio.currentTime=0;}catch(error){}}
+  started=false;
+  removeGestureListeners();
+ }
+ function onFirstGesture(){
+  if(!audio || started || stopped || !isLoginVisible())return;
+  const attempt=audio.play();
+  if(attempt && typeof attempt.catch==="function")attempt.catch(function(){});
+ }
+ function installGestureListeners(){
+  document.addEventListener("pointerdown",onFirstGesture,true);
+  document.addEventListener("touchstart",onFirstGesture,true);
+  document.addEventListener("keydown",onFirstGesture,true);
+ }
+ async function loadLoginMusic(){
+  if(loading || stopped)return;
+  loading=true;
+  try{
+   const sessionResult=await db.auth.getSession();
+   if(sessionResult.data && sessionResult.data.session){stopLoginMusic();return;}
+   if(!isLoginVisible())return;
+   const result=await db.from("login_music_settings").select("file_path").eq("id",1).maybeSingle();
+   if(result.error || !result.data || !result.data.file_path)return;
+   const publicResult=db.storage.from("chat-assets").getPublicUrl(result.data.file_path);
+   const url=publicResult && publicResult.data && publicResult.data.publicUrl;
+   if(!url)return;
+   audio=new Audio(url);
+   audio.preload="auto";
+   audio.loop=false;
+   audio.volume=0.65;
+   audio.setAttribute("aria-hidden","true");
+   audio.tabIndex=-1;
+   audio.addEventListener("playing",function(){
+    if(started || stopped)return;
+    started=true;
+    stopTimer=setTimeout(stopLoginMusic,60000);
+    removeGestureListeners();
+   });
+   audio.addEventListener("ended",stopLoginMusic,{once:true});
+   installGestureListeners();
+   const playAttempt=audio.play();
+   if(playAttempt && typeof playAttempt.catch==="function")playAttempt.catch(function(){});
+  }catch(error){
+   console.warn("Login page background music could not start:",error);
+  }finally{loading=false;}
+ }
+ if(db && db.auth && db.auth.onAuthStateChange){
+  db.auth.onAuthStateChange(function(event,session){
+   if(session && (event==="SIGNED_IN" || event==="INITIAL_SESSION" || event==="TOKEN_REFRESHED"))stopLoginMusic();
+   else if(event==="SIGNED_OUT"){
+    stopped=false;started=false;audio=null;
+    if(stopTimer){clearTimeout(stopTimer);stopTimer=null;}
+    setTimeout(loadLoginMusic,250);
+   }
+  });
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",loadLoginMusic,{once:true});
+ else loadLoginMusic();
+})();
+</script>
 </body>
 </html>
 
