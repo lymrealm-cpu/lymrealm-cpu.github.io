@@ -1207,3 +1207,62 @@ loadMembers = async function(...args){
 })();
 </script>
 </script>
+
+
+<script id="LYM_REQUIRE_LOGIN_AFTER_PAGE_CLOSE_V1">
+/* Require a fresh login after the Chat Room page has been closed and reopened. */
+(function () {
+  const KEY = "lym_require_login_after_page_close_v1";
+  let requireFreshLogin = false;
+
+  function showLoginOnly() {
+    const app = document.getElementById("app");
+    const auth = document.getElementById("auth");
+    const welcome = document.getElementById("welcomeScreen");
+    if (app) app.style.display = "none";
+    if (welcome) welcome.style.display = "none";
+    if (auth) auth.style.display = "block";
+    if (typeof showLoginScreen === "function") {
+      try { showLoginScreen(); } catch (error) {}
+    }
+  }
+
+  try {
+    requireFreshLogin = localStorage.getItem(KEY) === "1";
+  } catch (error) {
+    console.warn("Could not read the re-login setting:", error);
+  }
+
+  if (requireFreshLogin) {
+    showLoginOnly();
+    if (db && db.auth) {
+      db.auth.signOut({ scope: "local" }).then(function (result) {
+        if (result && result.error) {
+          console.warn("Could not clear the previous local session:", result.error);
+          return;
+        }
+        try { localStorage.removeItem(KEY); } catch (error) {}
+        location.replace(location.pathname + location.search);
+      }).catch(function (error) {
+        console.warn("Could not clear the previous local session:", error);
+        showLoginOnly();
+      });
+    }
+  }
+
+  if (db && db.auth && db.auth.onAuthStateChange) {
+    db.auth.onAuthStateChange(function (event, session) {
+      if (requireFreshLogin) {
+        if (session) db.auth.signOut({ scope: "local" });
+        showLoginOnly();
+        return;
+      }
+      if (session && (event === "SIGNED_IN" || event === "INITIAL_SESSION")) {
+        try { localStorage.setItem(KEY, "1"); } catch (error) {}
+      } else if (event === "SIGNED_OUT") {
+        try { localStorage.removeItem(KEY); } catch (error) {}
+      }
+    });
+  }
+})();
+</script>
