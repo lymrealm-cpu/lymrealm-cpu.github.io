@@ -149,6 +149,13 @@ audio{width:100%;max-width:420px;margin-top:8px}
 </div>
 </div>
 <hr style="border-color:#35405a">
+<h3>🎵 Login Page Background Music</h3>
+<p class="small">Upload one audio file for the public login screen. It plays for up to 1 minute and stops as soon as a member signs in. No player is shown.</p>
+<input id="loginMusicFile" type="file" accept="audio/*">
+<button onclick="uploadLoginMusic()">Upload Login Music</button>
+<button class="danger" onclick="removeLoginMusic()">Remove Music</button>
+<div id="loginMusicStatus" class="small">Loading current login music...</div>
+<hr style="border-color:#35405a">
 <details class="nested-section admin-section"><summary>🌈 Theme Manager</summary><div class="section-content">
 <label for="roomThemePreset">Theme preset</label>
 <select id="roomThemePreset" onchange="applyThemePresetToInputs()">
@@ -662,6 +669,7 @@ const ROOM_THEME_PRESETS={dark:{bg:"#061713",panel:"#09221c",accent:"#00a96b",te
 function roomThemeValues(){return {bg:themeBg.value,panel:themePanel.value,accent:themeAccent.value,text:themeText.value,bubble:themeBubble.value,mine:themeMine.value};}
 function applyThemePresetToInputs(){const v=ROOM_THEME_PRESETS[roomThemePreset.value];if(v)Object.keys(v).forEach(k=>document.getElementById("theme"+k[0].toUpperCase()+k.slice(1)).value=v[k]);}
 async function loadAppearanceSettings(){
+ await loadLoginMusicSettings();
  const {data,error}=await db.from("chat_room_settings").select("banner_path,banner_paths,theme").eq("id",1).maybeSingle();
  if(error){roomThemeStatus.textContent="Settings load error: "+error.message;return;}
  if(!data)return;
@@ -714,6 +722,41 @@ async function removeRoomBanner(slot){
  if(saveError){status.textContent="Remove failed: "+saveError.message;return;}
  if(previous)await db.storage.from("chat-assets").remove([previous]);
  status.textContent="Banner "+slot+" removed. Other slots stayed in place.";
+}
+async function loadLoginMusicSettings(){
+ const status=document.getElementById("loginMusicStatus");
+ const {data,error}=await db.from("login_music_settings").select("file_path").eq("id",1).maybeSingle();
+ if(error){status.textContent="Music setting load error: "+error.message;return;}
+ status.textContent=data?.file_path?"Current login music: "+data.file_path:"No login music uploaded yet.";
+}
+async function uploadLoginMusic(){
+ const file=document.getElementById("loginMusicFile")?.files?.[0];
+ const status=document.getElementById("loginMusicStatus");
+ if(!file){status.textContent="Choose an audio file first.";return;}
+ if(!file.type.startsWith("audio/")){status.textContent="Please choose a valid audio file.";return;}
+ if(file.size>15*1024*1024){status.textContent="Maximum audio size is 15 MB.";return;}
+ status.textContent="Uploading login music...";
+ const old=await db.from("login_music_settings").select("file_path").eq("id",1).maybeSingle();
+ if(old.error){status.textContent="Could not read current setting: "+old.error.message;return;}
+ const path="login-music/"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+ const up=await db.storage.from("chat-assets").upload(path,file,{contentType:file.type,upsert:false});
+ if(up.error){status.textContent="Upload failed: "+up.error.message;return;}
+ const {error}=await db.from("login_music_settings").upsert({id:1,file_path:path,updated_by:currentAdminId,updated_at:new Date().toISOString()},{onConflict:"id"});
+ if(error){await db.storage.from("chat-assets").remove([path]);status.textContent="Could not save music setting: "+error.message;return;}
+ if(old.data?.file_path)await db.storage.from("chat-assets").remove([old.data.file_path]);
+ document.getElementById("loginMusicFile").value="";
+ status.textContent="Login music saved. It will play on the login page for up to 1 minute.";
+}
+async function removeLoginMusic(){
+ const status=document.getElementById("loginMusicStatus");
+ status.textContent="Removing login music...";
+ const old=await db.from("login_music_settings").select("file_path").eq("id",1).maybeSingle();
+ if(old.error){status.textContent="Could not read current setting: "+old.error.message;return;}
+ if(!old.data?.file_path){status.textContent="No login music is set.";return;}
+ const {error}=await db.from("login_music_settings").delete().eq("id",1);
+ if(error){status.textContent="Remove failed: "+error.message;return;}
+ await db.storage.from("chat-assets").remove([old.data.file_path]);
+ status.textContent="Login music removed.";
 }
 async function saveRoomTheme(){
  roomThemeStatus.textContent="Saving...";
